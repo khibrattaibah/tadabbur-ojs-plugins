@@ -4,7 +4,7 @@ Source code of the two OJS products used by *Tadabbur Journal for Quranic Studie
 
 | Path | OJS product | Type | Version |
 |---|---|---|---|
-| `plugins/generic/tadabburSuite/` | `tadabburSuite` | `plugins.generic` | 1.5.0.0 |
+| `plugins/generic/tadabburSuite/` | `tadabburSuite` | `plugins.generic` | 1.5.1.0 |
 | `plugins/themes/tadabbur/` | `tadabbur` | `plugins.themes` | 2.0.2.0 |
 
 Each folder is a complete OJS plugin in the standard layout (`version.xml`, plugin class, `locale/`, `templates/`, `install.xml`/`upgrade.xml` for the suite) and can be copied as-is into the same path of an OJS 3.5 installation.
@@ -21,7 +21,7 @@ Each folder is a complete OJS plugin in the standard layout (`version.xml`, plug
 - **One registered product.** `tadabburSuite` is the only plugin registered with OJS; its 34 modules are internal and never create rows in `versions`. This removes the cause of the earlier *"Downgrades are not supported"* error (reviewerCertificate / editorialTransparency).
 - **This release activates only stage 1**: core, a read-only readiness check, and a read-only editorial dashboard (opt-in). Other modules are present but not loaded and create no tables.
 - **Database:** creates only `tdb_migrations` through the standard installer. No OJS core table is created, altered or dropped; nothing is dropped on uninstall.
-- **Compatibility:** OJS 3.5.0.x (tested 3.5.0.6), PHP ≥ 8.2 (tested 8.3). Tested on PostgreSQL 16; MySQL/MariaDB to be tested on staging.
+- **Compatibility:** OJS 3.5.0.x (tested 3.5.0.3 and 3.5.0.6), PHP ≥ 8.2 (tested 8.2 and 8.3). Tested on PostgreSQL 16 and MariaDB 10.11 (OJT staging).
 
 ## Review release (ready to install)
 

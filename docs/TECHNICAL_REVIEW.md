@@ -21,7 +21,7 @@ Licence: GPL-3.0-or-later (see `LICENSE`, `AUTHORS.md`, `THIRD_PARTY_NOTICES.md`
 
 | Item | Requirement | Tested |
 |---|---|---|
-| OJS | 3.5.0.x | **3.5.0.6** (local test instance). Not tested on other 3.5.0 builds; please confirm the production build. |
+| OJS | 3.5.0.x | **3.5.0.6** (local) and **3.5.0.3** (OJT staging, MariaDB 10.11, 2026-11-12). |
 | PHP | ≥ 8.2 | 8.3.6 |
 | Database | Any OJS-supported driver; only Laravel Schema Builder / Query Builder is used (no raw vendor-specific SQL in migrations) | **PostgreSQL 16 only**. MySQL/MariaDB **not yet tested** — we ask to run the first install on your staging MySQL/MariaDB. |
 | PHP extensions | zip, dom, mbstring, intl, gd, curl, xml, json | all present in test |
@@ -107,7 +107,7 @@ No database tables. Theme options are stored by OJS in `plugin_settings` (standa
 
 1. Settings → Website → Plugins → *Upload A New Plugin* → `tadabburSuite-1.5.0.zip`; *or* extract to `plugins/generic/tadabburSuite/` (owner = web-server user, directories 755, files 644).
    If installed by extraction, run `php lib/pkp/tools/installPluginVersion.php plugins/generic/tadabburSuite/version.xml` so OJS registers the version and runs `install.xml`.
-2. Enable *Tadabbur Tools Suite* in Installed Plugins → Generic.
+2. Check that *Tadabbur Tools Suite* is enabled in Installed Plugins → Generic. On a journal that had version 1.1 or 1.2 installed before, it is **already enabled right after upload**, because `plugin_settings` still holds `enabled=1`. This is expected. Enabling the suite loads no module. Modules are enabled one by one later, from Tadabbur Tools → Suite Settings.
 3. Open *Tadabbur Tools → Suite Settings → Readiness check*; it must show the migration ledger as **Verified**. If not, use the "Run migration" button (idempotent) and check the error shown.
 4. Optionally enable *Editorial Command Center* and save.
 

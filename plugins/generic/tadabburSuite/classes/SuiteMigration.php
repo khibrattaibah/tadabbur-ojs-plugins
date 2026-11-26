@@ -88,6 +88,10 @@ class SuiteMigration extends Migration
                 $m = Modules::all()[$key];
                 $row = ['module' => $key, 'name' => 'install'];
                 DB::table('tdb_migrations')->insertOrIgnore($row + ['checksum' => '', 'state' => 'idle', 'attempts' => 0]);
+                // 1.5.1 (OJT obs. 3): run only what is pending — skip a module whose install step already
+                // succeeded with the same migration file (same checksum). A changed file or a failed/idle row runs again.
+                $done = DB::table('tdb_migrations')->where($row)->first();
+                if ($done && $done->state === 'ok' && $done->checksum !== '' && $done->checksum === self::checksumOf($m['class'])) continue;
                 DB::table('tdb_migrations')->where($row)->update(['state' => 'running', 'started_at' => self::now(), 'finished_at' => null, 'error' => null, 'attempts' => DB::raw('attempts + 1')]);
                 try {
                     if (!class_exists($m['class'])) throw new \RuntimeException('class not found: ' . $m['class']);
@@ -110,6 +114,17 @@ class SuiteMigration extends Migration
     private static ?array $okCache = null;
 
     /** @return string[] الوحدات التي نجح ترحيلها (استعلام واحد لكل طلب؛ فارغ إن لم يوجد السجل) */
+    /** SHA-256 of the file that holds a module's install migration (or the module class when it has none); '' if unknown. */
+    private static function checksumOf(string $class): string
+    {
+        try {
+            if (!class_exists($class)) return '';
+            $mig = (new $class())->getInstallMigration();
+            $file = (new \ReflectionClass($mig ?: $class))->getFileName();
+            return $file ? (string) hash_file('sha256', $file) : '';
+        } catch (\Throwable $e) { return ''; }
+    }
+
     public static function okModules(): array
     {
         if (self::$okCache !== null) return self::$okCache;

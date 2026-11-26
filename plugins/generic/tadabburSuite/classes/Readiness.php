@@ -26,7 +26,9 @@ use PKP\core\Core;
 final class Readiness
 {
     /** إصدارات OJS التي اختُبرت عليها الحزمة فعليًا */
-    public const TESTED_OJS = ['3.5.0.6'];
+    public const TESTED_OJS = ['3.5.0.3', '3.5.0.6'];
+    /** محركات قواعد البيانات المُختبَرة: PostgreSQL 16 (محليًا) وMariaDB 10.11 (بيئة اختبار OJT، 12 نوفمبر 2026) */
+    public const TESTED_DB = ['postgres', 'postgres9', 'pgsql', 'mysql', 'mysqli', 'mariadb'];
     public const MIN_PHP = '8.2.0';
     public const EXTENSIONS = ['zip', 'dom', 'mbstring', 'intl', 'gd', 'curl', 'xml', 'json'];
     /** عمر أقدم مهمة معلّقة (بالدقائق) نعدّه دليلًا على توقف العامل */
@@ -49,7 +51,8 @@ final class Readiness
         $missing = array_values(array_filter(self::EXTENSIONS, fn ($e) => !extension_loaded($e)));
         $add('platform', 'ext', $missing ? 'fail' : 'ok', 'امتدادات PHP', $missing ? 'ناقصة: ' . implode('، ', $missing) : implode('، ', self::EXTENSIONS));
         $drv = (string) Config::getVar('database', 'driver');
-        $add('platform', 'db', 'unknown', 'قاعدة البيانات: ' . $drv, 'اختُبرت الحزمة على PostgreSQL فقط؛ لم تُختبر على MySQL/MariaDB');
+        $dbOk = in_array(strtolower($drv), self::TESTED_DB, true);
+        $add('platform', 'db', $dbOk ? 'ok' : 'unknown', 'قاعدة البيانات: ' . $drv, $dbOk ? 'مُختبَرة (PostgreSQL 16، وMariaDB 10.11 في بيئة اختبار OJT)' : 'محرك لم تُختبر عليه الحزمة');
         $add('platform', 'mpdf', class_exists(\Mpdf\Mpdf::class) ? 'ok' : 'unknown', 'مولّد PDF (mPDF)', class_exists(\Mpdf\Mpdf::class) ? 'محمّل' : 'غير محمّل؛ مطلوب عند إطلاق المستندات (التسليم 2)');
 
         // ---------------- هوية المنتج
