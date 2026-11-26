@@ -1,0 +1,33 @@
+/*! Copyright (c) 2026 Moustafa Mahmoud & Khibrat Taibah for Research and Studies — GPL-3.0-or-later */
+/* Tadabbur theme 2.1 — responsive layer for the OJS 3.5 backend (dashboard, settings, Tadabbur Tools).
+   On tablets/phones the fixed 21rem side menu stays beside the content and squeezes it to a few pixels.
+   Below 960px the menu is stacked above the content and collapsed behind a toggle button (js/backend.js). */
+@media (max-width: 960px) {
+  .app__body { flex-direction: column !important; }
+  #app-nav { position: relative !important; top: auto !important; height: auto !important; width: 100% !important; flex: none !important; }
+  #app-nav > div { width: 100% !important; max-height: 70vh; border-inline: 0 !important; border-bottom: 1px solid rgba(0,0,0,.12); }
+  html.tdb-be-js:not(.tdb-be-nav-open) #app-nav { display: none !important; }
+  .app__main { width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important; }
+  .app__page { padding: 14px 12px !important; max-width: 100% !important; overflow-x: auto; }
+  .app__pageHeading { font-size: 1.35rem !important; line-height: 1.4 !important; }
+  .app__header .app__contextTitle { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* wide tables (submissions list, grids) scroll inside their own box instead of widening the page */
+  .app__page div:has(> table), .app__page .pkpTable { position: relative; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .app__page .flex-row:has(.pkpSearch), .app__page .justify-between:has(.pkpSearch), .app__page .pkpListPanel__header { flex-wrap: wrap; row-gap: 8px; }
+  .pkpSearch, .pkpSearch__input { max-width: 100%; min-width: 0; }
+  .app__notifications { left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important; }
+  .app, .app__body { max-width: 100vw; }
+  .pkpHeader { flex-wrap: wrap; gap: 8px; }
+  .pkpHeader__actions { flex-wrap: wrap; }
+  .pkpFormPage__header, .pkpFormPages { flex-wrap: wrap; }
+  .pkpForm .pkpFormField__control, .pkpForm input, .pkpForm select, .pkpForm textarea { max-width: 100%; }
+  .modal__panel, .pkp_modal_panel { width: 96vw !important; max-width: 96vw !important; inset-inline-start: 2vw !important; }
+}
+.tdb-be-toggle { display: none; }
+@media (max-width: 960px) {
+  .tdb-be-toggle { display: inline-flex; align-items: center; gap: 6px; position: fixed; z-index: 9999; bottom: 16px; inset-inline-start: 16px;
+    padding: 10px 16px; border: 0; border-radius: 999px; background: #2b1a0e; color: #fff; font: 700 14px/1.2 "IBM Plex Sans Arabic", system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
+  .tdb-be-toggle:focus-visible { outline: 3px solid #c9a45c; outline-offset: 2px; }
+}
+@media print { .tdb-be-toggle { display: none !important; } }

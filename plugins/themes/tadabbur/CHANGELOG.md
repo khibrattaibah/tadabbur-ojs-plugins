@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.1.0 — 2026-11-26
+Includes everything listed under 2.0.2 below. 2.0.2 was never released on its own.
+
+### International standards
+- **Crossmark (Crossref).** New option, off by default. When it is on and the article has a DOI:
+  - the official Crossmark button is shown in the article details;
+  - `<meta name="dc.identifier" content="doi:…">` and the official `widget.js` are added to the article page only.
+
+  Turn it on only after Crossmark is set up with Crossref and the Crossmark metadata is deposited.
+- **Classification & Indexing panel.** A prominent block on the home page, right below the facts card. It contains:
+  - an optional highlighted classification badge (for example Arcif Q2) and a note;
+  - a grid of indexing services with optional logos.
+
+  The `indexing` option now accepts `Name|URL|LogoURL`. URLs are limited to http(s) and relative paths.
+
+### Interactivity and devices
+- News ticker with the latest announcements at the top of the home page. It pauses on hover or focus, is optional, and is static when the user prefers reduced motion.
+- Animated counters for the home metrics, reveal-on-scroll for home sections, and a back-to-top button. All of these respect `prefers-reduced-motion`.
+- Article page: a "Copy article link" button, plus a native Share button where the Web Share API exists.
+- **Responsive backend (OJS 3.5 dashboard, settings, Tadabbur Tools).** Below 960px:
+  - the 21rem side menu is stacked and collapsed behind a floating "Menu" button;
+  - the content uses the full width;
+  - wide tables scroll inside their own box;
+  - toolbars wrap.
+
+  This layer is independent of the backend colours option.
+
+### Fixes
+- Footer "RSS / Atom" link returned 404, because the gateway path was URL-encoded (`%2F`). It now uses `to_array`.
+
 ## 2.0.2 — 2026-11-26
 Layout-only release. No colour, font, text or database change.
 

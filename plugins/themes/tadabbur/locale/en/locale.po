@@ -120,3 +120,24 @@ msgstr "acceptance rate"
 
 msgid "plugins.themes.tadabbur.stDecision"
 msgstr "days to first decision (median)"
+
+msgid "plugins.themes.tadabbur.crossmark"
+msgstr "Check for updates via Crossmark"
+
+msgid "plugins.themes.tadabbur.share"
+msgstr "Share"
+
+msgid "plugins.themes.tadabbur.copyLink"
+msgstr "Copy article link"
+
+msgid "plugins.themes.tadabbur.latestNews"
+msgstr "Latest news"
+
+msgid "plugins.themes.tadabbur.all"
+msgstr "All"
+
+msgid "plugins.themes.tadabbur.indexingTitle"
+msgstr "Classification & Indexing"
+
+msgid "plugins.themes.tadabbur.backToTop"
+msgstr "Back to top"

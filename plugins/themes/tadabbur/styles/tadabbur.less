@@ -497,3 +497,67 @@ html body.tdb2 .tdb-burger span { transform: none; height: 2px; border: 0; }
 @media (max-width: 991px) {
   html body.tdb2 .tdb-user .pkp_navigation_user { border: 0; }
 }
+
+/* ==========================================================================
+   2.1 (2026-11-26) — international-standards panel, Crossmark, news ticker,
+   sharing and light interactivity. All motion respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* News ticker (latest announcements) */
+.tdb2 .tdb-ticker { background: #fff; border-bottom: 1px solid @tdb-line; font-size: 14px; }
+.tdb2 .tdb-ticker__in { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.tdb2 .tdb-ticker__label { flex: none; background: @tdb-primary; color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 6px; font-size: 13px; }
+.tdb2 .tdb-ticker__track { flex: 1 1 auto; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.tdb2 .tdb-ticker__list { display: inline-flex; gap: 40px; margin: 0; padding: 0; list-style: none; white-space: nowrap; animation: tdb-ticker 40s linear infinite; }
+.tdb2 .tdb-ticker__track:hover .tdb-ticker__list, .tdb2 .tdb-ticker__track:focus-within .tdb-ticker__list { animation-play-state: paused; }
+.tdb2 .tdb-ticker__list a { color: @tdb-ink; text-decoration: none; }
+.tdb2 .tdb-ticker__list a:hover { color: @tdb-link; text-decoration: underline; }
+.tdb2 .tdb-ticker__list time { color: @tdb-gold-d; font-size: 12px; margin-inline-end: 6px; }
+.tdb2 .tdb-ticker__all { flex: none; font-weight: 700; color: @tdb-link; text-decoration: none; font-size: 13px; }
+@keyframes tdb-ticker { from { transform: translateX(0); } to { transform: translateX(50%); } }
+body.tdb2:not([dir="rtl"]) .tdb-ticker__list { animation-name: tdb-ticker-ltr; }
+@keyframes tdb-ticker-ltr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 600px) { .tdb2 .tdb-ticker__all { display: none; } .tdb2 .tdb-ticker__label { font-size: 12px; padding: 3px 8px; } }
+
+/* Classification & indexing panel (home, right below the facts card) */
+.tdb2 .tdb-indexpanel { margin-top: 28px; background: linear-gradient(135deg, @tdb-primary, @tdb-deep); color: #fff; border-radius: @tdb-r; padding: 26px 28px; box-shadow: @tdb-sh; display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 18px 28px; align-items: center; border-top: 3px solid @tdb-accent; }
+.tdb2 .tdb-indexpanel__head .tdb-kicker { color: @tdb-accent; margin: 0 0 4px; }
+.tdb2 .tdb-indexpanel__head h2 { color: #fff; margin: 0; font-size: 22px; }
+.tdb2 .tdb-indexpanel__badge { grid-column: 1; display: flex; flex-direction: column; gap: 6px; }
+.tdb2 .tdb-indexpanel__badge b { display: inline-block; align-self: flex-start; background: @tdb-accent; color: @tdb-ink; padding: 6px 14px; border-radius: 6px; font-size: 15px; }
+.tdb2 .tdb-indexpanel__badge span { color: #eadfcb; font-size: 13.5px; line-height: 1.7; }
+.tdb2 .tdb-indexpanel__list { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tdb2 .tdb-indexpanel__list > li > a, .tdb2 .tdb-indexpanel__list > li > span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 8px 12px; background: #fff; color: @tdb-ink; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13.5px; text-align: center; transition: transform .2s ease, box-shadow .2s ease; }
+.tdb2 .tdb-indexpanel__list > li > a:hover, .tdb2 .tdb-indexpanel__list > li > a:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
+.tdb2 .tdb-indexpanel__list img { max-height: 32px; max-width: 96px; width: auto; height: auto; object-fit: contain; }
+.tdb2 .tdb-indexpanel__list img + .tdb-indexpanel__name { .sr-only-ish(); }
+.sr-only-ish() { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) {
+  .tdb2 .tdb-indexpanel { grid-template-columns: 1fr; padding: 20px 16px; }
+  .tdb2 .tdb-indexpanel__list { grid-column: 1; grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Article page: Crossmark + share */
+.tdb2 .tdb_crossmark { margin: 14px 0 4px; }
+.tdb2 .tdb_crossmark img { width: 150px; height: auto; max-width: 100%; }
+.tdb2 .tdb_share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tdb2 .tdb_share button { border: 1px solid @tdb-line2; background: #fff; color: @tdb-ink; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.tdb2 .tdb_share button:hover { border-color: @tdb-accent; }
+
+/* Back to top (inline-end; the WhatsApp button sits bottom-left) */
+.tdb2 .tdb-top { position: fixed; bottom: 22px; right: 22px; left: auto; z-index: 999; width: 46px; height: 46px; border-radius: 50%; border: 0; background: @tdb-primary; color: #fff; font-size: 20px; line-height: 46px; text-align: center; box-shadow: @tdb-sh-h; cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease, visibility .25s; }
+.tdb2 .tdb-top.is-on { opacity: 1; visibility: visible; transform: none; }
+.tdb2 .tdb-top:focus-visible { outline: 3px solid @tdb-accent; outline-offset: 2px; }
+@media (max-width: 768px) { .tdb2 .tdb-top { width: 42px; height: 42px; line-height: 42px; bottom: 15px; right: 15px; } }
+@media print { .tdb2 .tdb-top, .tdb2 .tdb-ticker, .tdb2 .tdb_share { display: none !important; } }
+
+/* Reveal on scroll (only when JS is on) */
+html.tdb-js body.tdb2 .tdb-reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+html.tdb-js body.tdb2 .tdb-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tdb2 .tdb-ticker__list { animation: none; white-space: normal; flex-wrap: wrap; gap: 8px 24px; }
+  .tdb2 .tdb-ticker__track { -webkit-mask-image: none; mask-image: none; }
+  html.tdb-js body.tdb2 .tdb-reveal { opacity: 1; transform: none; transition: none; }
+  .tdb2 .tdb-top, .tdb2 .tdb-indexpanel__list a { transition: none; }
+}

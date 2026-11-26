@@ -120,3 +120,24 @@ msgstr "نسبة القبول"
 
 msgid "plugins.themes.tadabbur.stDecision"
 msgstr "يومًا للقرار الأول (الوسيط)"
+
+msgid "plugins.themes.tadabbur.crossmark"
+msgstr "التحقق من حالة البحث عبر Crossmark"
+
+msgid "plugins.themes.tadabbur.share"
+msgstr "مشاركة"
+
+msgid "plugins.themes.tadabbur.copyLink"
+msgstr "نسخ رابط البحث"
+
+msgid "plugins.themes.tadabbur.latestNews"
+msgstr "آخر الأخبار"
+
+msgid "plugins.themes.tadabbur.all"
+msgstr "الكل"
+
+msgid "plugins.themes.tadabbur.indexingTitle"
+msgstr "التصنيف والفهرسة"
+
+msgid "plugins.themes.tadabbur.backToTop"
+msgstr "العودة إلى الأعلى"

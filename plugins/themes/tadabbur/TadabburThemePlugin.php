@@ -70,8 +70,15 @@ class TadabburThemePlugin extends ThemePlugin
         $this->addOption('foundedYear', 'FieldText', ['label' => 'سنة التأسيس']);
         $this->addOption('policyLinks', 'FieldTextarea', ['label' => 'روابط السياسات (سطر لكل رابط: المفتاح|الرابط)',
             'description' => 'المفاتيح: aims, board, review, ethics, openaccess, guidelines, apc, archiving, privacy. الرابط الفارغ يُحوَّل لصفحات OJS المناسبة.']);
-        $this->addOption('indexing', 'FieldTextarea', ['label' => 'قواعد البيانات والفهارس (سطر لكل جهة: الاسم|الرابط)',
-            'description' => 'لا تُدرج إلا جهة مفهرسة فعلًا، فالادعاء غير الصحيح يضر بتقييم المجلة.']);
+        $this->addOption('indexing', 'FieldTextarea', ['label' => 'قواعد البيانات والفهارس (سطر لكل جهة: الاسم|الرابط|رابط الشعار)',
+            'description' => 'تظهر في «مستطيل التصنيف والفهرسة» في الواجهة وفي التذييل. رابط الشعار اختياري (صورة مرفوعة على الموقع). لا تُدرج إلا جهة مفهرسة فعلًا، فالادعاء غير الصحيح يضر بتقييم المجلة. مثال: DOAJ|https://doaj.org/toc/1658-9718']);
+        $this->addOption('indexingBadge', 'FieldText', ['label' => 'شارة التصنيف المعتمد (تظهر بارزة في مستطيل الفهرسة)', 'isMultilingual' => true,
+            'description' => 'مثال: معامل أرسيف Arcif · الفئة Q2 · 2025. اتركه فارغًا لإخفائه.']);
+        $this->addOption('indexingNote', 'FieldText', ['label' => 'سطر توضيحي تحت الشارة', 'isMultilingual' => true,
+            'description' => 'مثال: حاصلة على معايير اعتماد معامل التأثير والاستشهاد العربي (أرسيف) للفئة Q2 لعام 2025.']);
+        $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => false,
+            'description' => 'فعّله بعد اعتماد المجلة في خدمة Crossmark لدى Crossref وإيداع بيانات Crossmark مع كل DOI، وإلا ظهر للقارئ أن البحث غير مشارك.']);
+        $this->addOption('newsTicker', 'FieldOptions', ['label' => 'شريط الأخبار', 'options' => [['value' => true, 'label' => 'شريط متحرك بآخر الإعلانات أعلى الصفحة الرئيسة']], 'default' => true]);
         $this->addOption('whatsapp', 'FieldText', ['label' => 'زر واتساب العائم (رقم دولي بدون +)', 'description' => 'مثال: 966503072333. اتركه فارغًا لإخفاء الزر.']);
         $this->addOption('bilingualAbstract', 'FieldOptions', ['label' => 'صفحة البحث', 'options' => [['value' => true, 'label' => 'عرض العنوان والملخص والكلمات المفتاحية باللغة الأخرى']], 'default' => true]);
         $this->addOption('backendBranding', 'FieldOptions', ['label' => 'لوحة التحكم', 'options' => [['value' => true, 'label' => 'تطبيق ألوان الهوية وخطها على لوحة التحكم']], 'default' => true]);
@@ -122,9 +129,9 @@ class TadabburThemePlugin extends ThemePlugin
     {
         $out = [];
         foreach (preg_split('/\r\n|\r|\n/', (string) $this->getOption($name)) as $line) {
-            $parts = array_map('trim', explode('|', $line, 2));
+            $parts = array_map('trim', explode('|', $line, 3));
             if ($parts[0] === '') continue;
-            $out[] = ['key' => $parts[0], 'url' => $parts[1] ?? ''];
+            $out[] = ['key' => $parts[0], 'url' => $parts[1] ?? '', 'logo' => $parts[2] ?? ''];
         }
         return $out;
     }
@@ -165,7 +172,10 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbReviewType' => $this->localized('reviewType'),
             'tdbApc' => $this->localized('apc'),
             'tdbFounded' => (string) $this->getOption('foundedYear'),
-            'tdbIndexing' => array_map(fn ($l) => ['name' => $l['key'], 'url' => $l['url']], $this->lines('indexing')),
+            'tdbIndexing' => array_map(fn ($l) => ['name' => $l['key'], 'url' => self::safeUrl($l['url']), 'logo' => self::safeUrl($l['logo'])], $this->lines('indexing')),
+            'tdbIndexBadge' => $this->localized('indexingBadge'),
+            'tdbIndexNote' => $this->localized('indexingNote'),
+            'tdbTicker' => (bool) $this->getOption('newsTicker'),
             'tdbPolicies' => $this->policyLinks($request),
             'tdbLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-tadabbur.png',
             'tdbPublisherLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-khibrat.png',
@@ -177,9 +187,31 @@ class TadabburThemePlugin extends ThemePlugin
         if ($context) {
             $tm->assign('tdbLocales', Locale::getFormattedDisplayNames($context->getSupportedLocales(), Locale::getLocales(), \PKP\i18n\LocaleMetadata::LANGUAGE_LOCALE_ONLY));
             $this->jsonLd($tm, $request, $context);
+            $this->crossmarkHead($tm, $request);
             if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
         }
         return false;
+    }
+
+    /** يقبل روابط http(s) والمسارات النسبية فقط (يمنع javascript: وما شابهه) */
+    public static function safeUrl(string $u): string
+    {
+        $u = trim($u);
+        return ($u === '' || preg_match('~^(https?://|/)~i', $u)) ? $u : '';
+    }
+
+    /**
+     * Crossmark (Crossref): الوسم dc.identifier بصيغة doi: والسكربت الرسمي، في صفحة البحث فقط وعند وجود DOI.
+     * المرجع: https://www.crossref.org/documentation/crossmark/crossmark-button/
+     */
+    private function crossmarkHead($tm, $request): void
+    {
+        if (!$this->getOption('crossmark') || $request->getRequestedPage() !== 'article') return;
+        $publication = $tm->getTemplateVars('publication');
+        $doi = $publication ? (string) $publication->getDoi() : '';
+        if ($doi === '') return;
+        $tm->addHeader('tdbDcIdentifier', '<meta name="dc.identifier" content="doi:' . htmlspecialchars($doi, ENT_QUOTES) . '">', ['contexts' => 'frontend']);
+        $tm->addJavaScript('tdbCrossmark', 'https://crossmark-cdn.crossref.org/widget/v2.0/widget.js', ['contexts' => 'frontend', 'inline' => false]);
     }
 
     /** مؤشرات حيّة للصفحة الرئيسة (تُحسب من بيانات OJS وتُخزَّن ساعة) */
@@ -300,6 +332,8 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbAccepted' => $accepted,
             'tdbPublished' => $publication->getData('datePublished'),
             'tdbDoi' => $publication->getDoi(),
+            'tdbCrossmark' => (bool) $this->getOption('crossmark') && (string) $publication->getDoi() !== '',
+            'tdbShareTitle' => strip_tags((string) $publication->getLocalizedFullTitle()),
         ]);
         $output .= $smarty->fetch($this->getTemplateResource('tdb/article_history.tpl'));
         return false;
@@ -308,6 +342,17 @@ class TadabburThemePlugin extends ThemePlugin
     // ------------------------------------------------------------------ لوحة التحكم
     public function onBackendPage(string $hookName, array $args = []): bool
     {
+        // 2.1: طبقة تجاوب للوحة التحكم على الجوال والجهاز اللوحي (مستقلة عن خيار الألوان)
+        try {
+            $request = Application::get()->getRequest();
+            $tm = TemplateManager::getManager($request);
+            $base = $request->getBaseUrl() . '/' . $this->getPluginPath();
+            $ver = '?v=' . substr(md5((string) @filemtime(__DIR__ . '/styles/backend-responsive.css') . (string) @filemtime(__DIR__ . '/js/backend.js')), 0, 8);
+            $tm->addStyleSheet('tdbBackendResponsive', $base . '/styles/backend-responsive.css' . $ver, ['contexts' => 'backend', 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]);
+            $tm->addJavaScript('tdbBackendJs', $base . '/js/backend.js' . $ver, ['contexts' => 'backend', 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]);
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] backend responsive: ' . $e->getMessage());
+        }
         if (!$this->getOption('backendBranding')) return false;
         try {
             $request = Application::get()->getRequest();
