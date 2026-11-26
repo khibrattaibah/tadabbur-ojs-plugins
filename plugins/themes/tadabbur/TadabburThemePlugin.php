@@ -72,6 +72,7 @@ class TadabburThemePlugin extends ThemePlugin
             'description' => 'المفاتيح: aims, board, review, ethics, openaccess, guidelines, apc, archiving, privacy. الرابط الفارغ يُحوَّل لصفحات OJS المناسبة.']);
         $this->addOption('indexing', 'FieldTextarea', ['label' => 'قواعد البيانات والفهارس (سطر لكل جهة: الاسم|الرابط)',
             'description' => 'لا تُدرج إلا جهة مفهرسة فعلًا، فالادعاء غير الصحيح يضر بتقييم المجلة.']);
+        $this->addOption('whatsapp', 'FieldText', ['label' => 'زر واتساب العائم (رقم دولي بدون +)', 'description' => 'مثال: 966503072333. اتركه فارغًا لإخفاء الزر.']);
         $this->addOption('bilingualAbstract', 'FieldOptions', ['label' => 'صفحة البحث', 'options' => [['value' => true, 'label' => 'عرض العنوان والملخص والكلمات المفتاحية باللغة الأخرى']], 'default' => true]);
         $this->addOption('backendBranding', 'FieldOptions', ['label' => 'لوحة التحكم', 'options' => [['value' => true, 'label' => 'تطبيق ألوان الهوية وخطها على لوحة التحكم']], 'default' => true]);
 
@@ -170,6 +171,7 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbPublisherLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-khibrat.png',
             'tdbIssnOnline' => $context ? (string) $context->getData('onlineIssn') : '',
             'tdbIssnPrint' => $context ? (string) $context->getData('printIssn') : '',
+            'tdbWhatsapp' => preg_replace('/\D+/', '', (string) $this->getOption('whatsapp')),
             'tdbLicenseUrl' => $context ? (string) $context->getData('licenseUrl') : '',
         ]);
         if ($context) {

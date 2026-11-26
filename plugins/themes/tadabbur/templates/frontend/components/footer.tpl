@@ -78,6 +78,8 @@
 	</div>
 </div><!-- pkp_structure_footer_wrapper -->
 
+{if $tdbWhatsapp}<a href="https://api.whatsapp.com/send?phone={$tdbWhatsapp|escape:"url"}" class="fab-whatsapp tdb-wa" target="_blank" rel="noopener" aria-label="WhatsApp"></a>{/if}
+
 </div><!-- pkp_structure_page -->
 
 {load_script context="frontend"}

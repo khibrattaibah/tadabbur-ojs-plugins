@@ -5,7 +5,7 @@ Source code of the two OJS products used by *Tadabbur Journal for Quranic Studie
 | Path | OJS product | Type | Version |
 |---|---|---|---|
 | `plugins/generic/tadabburSuite/` | `tadabburSuite` | `plugins.generic` | 1.5.0.0 |
-| `plugins/themes/tadabbur/` | `tadabbur` | `plugins.themes` | 2.0.1.0 |
+| `plugins/themes/tadabbur/` | `tadabbur` | `plugins.themes` | 2.0.2.0 |
 
 Each folder is a complete OJS plugin in the standard layout (`version.xml`, plugin class, `locale/`, `templates/`, `install.xml`/`upgrade.xml` for the suite) and can be copied as-is into the same path of an OJS 3.5 installation.
 
