@@ -5,7 +5,7 @@
  *}
 {include file="frontend/components/header.tpl" pageTitleTranslated=$currentJournal->getLocalizedName()}
 
-<div class="page_index_journal tdb-home">
+<div class="page_index_journal tdb-home{if $tdbSlides} has-slider{/if}">
 	{call_hook name="Templates::Index::journal"}
 
 	{if $tdbTicker && $announcements && $announcements|@count}
@@ -21,6 +21,8 @@
 			</div>
 		</div>
 	{/if}
+
+	{if $tdbSlides}{include file=$tdbTheme->getTemplateResource('tdb/slideshow.tpl')}{/if}
 
 	<section class="tdb-hero" aria-labelledby="tdbHeroTitle">
 		<div class="tdb-wrap tdb-hero__in">

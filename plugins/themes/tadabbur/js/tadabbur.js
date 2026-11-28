@@ -59,4 +59,56 @@
 	} else {
 		Array.prototype.forEach.call(reveals, function (r) { r.classList.add('is-in'); });
 	}
+
+	// Slideshow: prev/next, dots, autoplay (paused on hover/focus/hidden tab), swipe, keyboard, lazy YouTube
+	Array.prototype.forEach.call(document.querySelectorAll('.tdb-slider'), function (root) {
+		var slides = root.querySelectorAll('.tdb-slide'), dots = root.querySelectorAll('.tdb-slider__dots button');
+		var pauseBtn = root.querySelector('.tdb-slider__pause'), i = 0, timer = null, user = false, n = slides.length;
+		var show = function (k) {
+			i = (k + n) % n;
+			Array.prototype.forEach.call(slides, function (s, j) { s.classList.toggle('is-active', j === i); if (j === i) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+				var v = s.querySelector('video'); if (v && j !== i) v.pause(); });
+			Array.prototype.forEach.call(dots, function (d, j) { d.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+		};
+		var stop = function () { clearInterval(timer); timer = null; };
+		var start = function () { if (reduce || user || n < 2) return; stop(); timer = setInterval(function () { show(i + 1); }, +root.getAttribute('data-interval') || 6000); };
+		var step = function (d) { show(i + d); };
+		var prev = root.querySelector('.tdb-slider__prev'), next = root.querySelector('.tdb-slider__next');
+		if (prev) prev.addEventListener('click', function () { step(-1); });
+		if (next) next.addEventListener('click', function () { step(1); });
+		Array.prototype.forEach.call(dots, function (d, j) { d.addEventListener('click', function () { show(j); }); });
+		if (pauseBtn) pauseBtn.addEventListener('click', function () { user = !user; if (user) stop(); else start();
+			pauseBtn.textContent = user ? '▶' : '❚❚'; pauseBtn.setAttribute('aria-label', pauseBtn.getAttribute(user ? 'data-play' : 'data-pause')); });
+		root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start);
+		root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
+		document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+		root.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(rtl ? 1 : -1); if (e.key === 'ArrowRight') step(rtl ? -1 : 1); });
+		var x0 = null;
+		root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+		root.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+			if (Math.abs(dx) > 40) { stop(); step((dx < 0) !== rtl ? 1 : -1); } }, { passive: true });
+		root.addEventListener('click', function (e) {
+			var b = e.target.closest && e.target.closest('.tdb-slide__play'); if (!b) return;
+			user = true; stop();
+			var f = document.createElement('iframe');
+			f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.getAttribute('data-yt')) + '?autoplay=1&rel=0';
+			f.title = b.getAttribute('aria-label') || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+			b.parentNode.replaceChild(f, b);
+		});
+		start();
+	});
+
+	// Policies hub: instant filter
+	Array.prototype.forEach.call(document.querySelectorAll('input[data-tdb-filter]'), function (inp) {
+		var items = document.querySelectorAll(inp.getAttribute('data-tdb-filter')), none = document.querySelector('.tdb-phub__none');
+		var norm = function (t) { return (t || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); };
+		inp.addEventListener('input', function () {
+			var q = norm(inp.value.trim()), shown = 0;
+			Array.prototype.forEach.call(items, function (it) { var ok = !q || norm(it.textContent).indexOf(q) > -1; it.hidden = !ok; if (ok) shown++; if (q && ok && norm(it.querySelector('summary').textContent).indexOf(q) < 0) it.open = true; });
+			Array.prototype.forEach.call(document.querySelectorAll('.tdb-phub__group'), function (g) { g.hidden = !g.querySelector('.tdb-phub__item:not([hidden])'); });
+			if (none) none.hidden = shown > 0;
+		});
+	});
+	// open a policy directly from #p-<path>
+	if (location.hash && /^#p-/.test(location.hash)) { var d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
 })();

@@ -141,3 +141,36 @@ msgstr "Classification & Indexing"
 
 msgid "plugins.themes.tadabbur.backToTop"
 msgstr "Back to top"
+
+msgid "plugins.themes.tadabbur.policySearch"
+msgstr "Search policies…"
+
+msgid "plugins.themes.tadabbur.policyGroups"
+msgstr "Policy groups"
+
+msgid "plugins.themes.tadabbur.policyOpen"
+msgstr "Open this policy as a page"
+
+msgid "plugins.themes.tadabbur.policyNone"
+msgstr "No matching policy."
+
+msgid "plugins.themes.tadabbur.slideshow"
+msgstr "Slideshow"
+
+msgid "plugins.themes.tadabbur.playVideo"
+msgstr "Play video"
+
+msgid "plugins.themes.tadabbur.more"
+msgstr "Read more"
+
+msgid "plugins.themes.tadabbur.prev"
+msgstr "Previous"
+
+msgid "plugins.themes.tadabbur.next"
+msgstr "Next"
+
+msgid "plugins.themes.tadabbur.pause"
+msgstr "Pause autoplay"
+
+msgid "plugins.themes.tadabbur.play"
+msgstr "Start autoplay"

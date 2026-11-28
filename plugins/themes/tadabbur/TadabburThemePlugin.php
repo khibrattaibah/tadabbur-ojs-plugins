@@ -78,6 +78,13 @@ class TadabburThemePlugin extends ThemePlugin
             'description' => 'مثال: حاصلة على معايير اعتماد معامل التأثير والاستشهاد العربي (أرسيف) للفئة Q2 لعام 2025.']);
         $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => false,
             'description' => 'فعّله بعد اعتماد المجلة في خدمة Crossmark لدى Crossref وإيداع بيانات Crossmark مع كل DOI، وإلا ظهر للقارئ أن البحث غير مشارك.']);
+        $this->addOption('slideshow', 'FieldOptions', ['label' => 'عرض الشرائح (سلايد شو)', 'options' => [['value' => true, 'label' => 'عرض الشرائح في الصفحة الرئيسة: العدد الحالي + الإعلانات ذات الصور + الشرائح المضافة يدويًا']], 'default' => true]);
+        $this->addOption('slides', 'FieldTextarea', ['label' => 'شرائح إضافية (سطر لكل شريحة: رابط الصورة أو الفيديو|العنوان|الرابط|وصف قصير)',
+            'description' => 'الصورة: رابط ملف مرفوع على الموقع. الفيديو: رابط YouTube أو ملف mp4. مثال: /public/journals/1/slide-conf.jpg|مؤتمر تدبر 2026|/tadabburmag/announcement/view/40|التسجيل مفتوح']);
+        $this->addOption('policyHubPath', 'FieldText', ['label' => 'مسار صفحة «السياسات» الجامعة', 'default' => 'policies',
+            'description' => 'أنشئ صفحة ثابتة (Static Page) بهذا المسار، وسيعرض القالب تحتها كل السياسات مجمّعة مع بحث فوري. ثم استبدل القائمة المنسدلة للسياسات برابط واحد إليها.']);
+        $this->addOption('policyHub', 'FieldTextarea', ['label' => 'محتوى صفحة السياسات (سطر لكل صفحة ثابتة، وسطر يبدأ بـ # لعنوان مجموعة)',
+            'description' => 'مثال: «# النشر والوصول المفتوح | Publishing & Open Access» ثم سطر لكل مسار: openaccess. يمكن إضافة عنوان بديل أو رابط: about/privacy|بيان الخصوصية|Privacy Statement. اتركه فارغًا لعرض كل الصفحات الثابتة.']);
         $this->addOption('newsTicker', 'FieldOptions', ['label' => 'شريط الأخبار', 'options' => [['value' => true, 'label' => 'شريط متحرك بآخر الإعلانات أعلى الصفحة الرئيسة']], 'default' => true]);
         $this->addOption('whatsapp', 'FieldText', ['label' => 'زر واتساب العائم (رقم دولي بدون +)', 'description' => 'مثال: 966503072333. اتركه فارغًا لإخفاء الزر.']);
         $this->addOption('bilingualAbstract', 'FieldOptions', ['label' => 'صفحة البحث', 'options' => [['value' => true, 'label' => 'عرض العنوان والملخص والكلمات المفتاحية باللغة الأخرى']], 'default' => true]);
@@ -176,6 +183,7 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbIndexBadge' => $this->localized('indexingBadge'),
             'tdbIndexNote' => $this->localized('indexingNote'),
             'tdbTicker' => (bool) $this->getOption('newsTicker'),
+            'tdbIssnPortal' => 'https://portal.issn.org/resource/ISSN/',
             'tdbPolicies' => $this->policyLinks($request),
             'tdbLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-tadabbur.png',
             'tdbPublisherLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-khibrat.png',
@@ -188,9 +196,95 @@ class TadabburThemePlugin extends ThemePlugin
             $tm->assign('tdbLocales', Locale::getFormattedDisplayNames($context->getSupportedLocales(), Locale::getLocales(), \PKP\i18n\LocaleMetadata::LANGUAGE_LOCALE_ONLY));
             $this->jsonLd($tm, $request, $context);
             $this->crossmarkHead($tm, $request);
-            if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
+            if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) {
+                $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
+                if ($this->getOption('slideshow')) $tm->assign('tdbSlides', $this->slides($tm, $request));
+            }
+            $this->policyHub($tm, $request, $context, (string) ($args[1] ?? ''));
         }
         return false;
+    }
+
+    /** شرائح الصفحة الرئيسة: اليدوية أولًا، ثم العدد الحالي، ثم الإعلانات ذات الصور (حتى 8) */
+    private function slides($tm, $request): array
+    {
+        $out = [];
+        foreach ($this->lines('slides') as $l) {
+            $parts = array_map('trim', explode('|', $l['key'] . '|' . $l['url'] . '|' . $l['logo']));
+            [$media, $title, $link, $caption] = array_pad($parts, 4, '');
+            $media = self::safeUrl($media);
+            if ($media === '') continue;
+            $out[] = ['media' => $media, 'title' => $title, 'link' => self::safeUrl($link), 'caption' => $caption] + self::mediaKind($media);
+        }
+        try {
+            $issue = $tm->getTemplateVars('issue');
+            if ($issue && ($cover = (string) $issue->getLocalizedCoverImageUrl()) !== '') {
+                $out[] = ['media' => $cover, 'kind' => 'image', 'cover' => true, 'title' => (string) $issue->getIssueIdentification(),
+                    'caption' => __('journal.currentIssue'), 'link' => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'issue', 'view', [$issue->getBestIssueId()])];
+            }
+            foreach ($tm->getTemplateVars('announcements') ?? [] as $an) {
+                $img = (string) ($an->imageUrl ?? '');
+                if ($img === '' || empty($an->image)) continue;
+                $out[] = ['media' => $img, 'kind' => 'image', 'title' => (string) $an->getLocalizedData('title'), 'caption' => __('announcement.announcements'),
+                    'link' => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'announcement', 'view', [$an->id])];
+            }
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] slides: ' . $e->getMessage());
+        }
+        return array_slice($out, 0, 8);
+    }
+
+    /** نوع الوسيط: صورة، أو YouTube (بمعرّفه)، أو ملف فيديو */
+    public static function mediaKind(string $u): array
+    {
+        if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $u, $m)) return ['kind' => 'youtube', 'yt' => $m[1]];
+        if (preg_match('~\.(mp4|webm)(\?.*)?$~i', $u)) return ['kind' => 'video'];
+        return ['kind' => 'image'];
+    }
+
+    /**
+     * صفحة «السياسات» الجامعة: عند عرض الصفحة الثابتة ذات المسار المحدد، تُلحق بها السياسات مجمّعة
+     * (العنوان والنص من جدول static_pages نفسه)، فيُستبدل بالقائمة المنسدلة الطويلة رابط واحد.
+     */
+    private function policyHub($tm, $request, $context, string $template): void
+    {
+        $path = trim((string) $this->getOption('policyHubPath')) ?: 'policies';
+        if (!str_contains($template, 'staticPages') || $request->getRequestedPage() !== $path) return;
+        try {
+            $cid = (int) $context->getId(); $loc = Locale::getLocale();
+            $rows = DB::table('static_pages as p')->join('static_page_settings as s', 's.static_page_id', '=', 'p.static_page_id')
+                ->where('p.context_id', $cid)->whereIn('s.setting_name', ['title', 'content'])
+                ->select('p.path', 's.locale', 's.setting_name', 's.setting_value')->get();
+            $pages = [];
+            foreach ($rows as $r) $pages[$r->path][$r->setting_name][$r->locale] = (string) $r->setting_value;
+            $pick = function (array $v) use ($loc) { foreach ([$loc, 'ar', 'en'] as $k) if (trim(strip_tags($v[$k] ?? '')) !== '') return $v[$k]; foreach ($v as $x) if (trim(strip_tags($x)) !== '') return $x; return ''; };
+            $u = fn ($p) => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, $p);
+            $groups = []; $g = null;
+            $cfg = preg_split('/\r\n|\r|\n/', (string) $this->getOption('policyHub'));
+            if (!array_filter($cfg, fn ($l) => trim($l) !== '')) $cfg = array_merge(['#'], array_keys(array_diff_key($pages, [$path => 1])));
+            foreach ($cfg as $line) {
+                $line = trim($line);
+                if ($line === '') continue;
+                if ($line[0] === '#') { $t = array_map('trim', explode('|', ltrim($line, '# '), 2)); $groups[] = ['title' => ($loc === 'en' && !empty($t[1])) ? $t[1] : ($t[0] ?? ''), 'items' => []]; continue; }
+                if (!$groups) $groups[] = ['title' => '', 'items' => []];
+                $f = array_map('trim', explode('|', $line, 3));
+                $key = trim($f[0], '/');
+                $label = ($loc === 'en' && !empty($f[2])) ? $f[2] : ($f[1] ?? '');
+                if (isset($pages[$key])) {
+                    $groups[count($groups) - 1]['items'][] = ['id' => 'p-' . preg_replace('/[^A-Za-z0-9_-]/', '', $key), 'title' => $label ?: strip_tags($pick($pages[$key]['title'] ?? [])) ?: $key,
+                        'content' => $pick($pages[$key]['content'] ?? []), 'url' => $u($key)];
+                } else {
+                    $href = preg_match('~^https?://~', $key) ? $key : $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, ...array_pad(explode('/', $key, 2), 2, null));
+                    $groups[count($groups) - 1]['items'][] = ['id' => 'p-' . substr(md5($key), 0, 8), 'title' => $label ?: $key, 'content' => '', 'url' => $href];
+                }
+            }
+            $groups = array_values(array_filter($groups, fn ($x) => $x['items']));
+            if (!$groups) return;
+            $tm->assign('tdbPolicyGroups', $groups);
+            $tm->assign('content', (string) $tm->getTemplateVars('content') . $tm->fetch($this->getTemplateResource('tdb/policy_hub.tpl')));
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] policy hub: ' . $e->getMessage());
+        }
     }
 
     /** يقبل روابط http(s) والمسارات النسبية فقط (يمنع javascript: وما شابهه) */

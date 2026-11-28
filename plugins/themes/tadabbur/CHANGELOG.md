@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0 — 2026-11-28
+- **Slideshow** on the home page (option `slideshow`, on by default).
+  - Slides, in order: manual slides (`slides`: `image-or-video|title|link|caption`), then the current issue cover, then announcements that have an image. At most 8.
+  - Supports images, YouTube (a privacy-friendly `youtube-nocookie` embed that loads only on click) and mp4/webm.
+  - Controls: prev/next, dots, pause, swipe and arrow keys. Autoplay pauses on hover, focus or a hidden tab, and is off with reduced motion.
+  - When the slideshow is shown, the hero cover is hidden so the cover is not shown twice.
+- **Policies hub.** Create a Static Page at `policyHubPath` (default `policies`). The theme appends all policies to it, grouped (`policyHub`: `# Group | Group EN`, then one static-page path per line). Each policy's text can be expanded inline. A diacritic-insensitive Arabic/English instant search is included, and `#p-<path>` deep links open a policy directly.
+  - **Every policy keeps its own URL.** The hub links to the original pages, so URLs registered with DOAJ and other bodies are unchanged. Only the navigation menu gets shorter.
+- **ISSN numbers in the top bar** link to their ISSN Portal records. "Open Access" links to the licence.
+- Mobile guard: images, iframes, videos and tables inside page content never overflow the screen. Wide tables scroll inside their own box.
+
 ## 2.1.0 — 2026-11-26
 Includes everything listed under 2.0.2 below. 2.0.2 was never released on its own.
 

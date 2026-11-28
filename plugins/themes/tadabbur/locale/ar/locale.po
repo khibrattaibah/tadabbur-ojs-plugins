@@ -141,3 +141,36 @@ msgstr "التصنيف والفهرسة"
 
 msgid "plugins.themes.tadabbur.backToTop"
 msgstr "العودة إلى الأعلى"
+
+msgid "plugins.themes.tadabbur.policySearch"
+msgstr "ابحث في السياسات…"
+
+msgid "plugins.themes.tadabbur.policyGroups"
+msgstr "مجموعات السياسات"
+
+msgid "plugins.themes.tadabbur.policyOpen"
+msgstr "فتح السياسة في صفحة مستقلة"
+
+msgid "plugins.themes.tadabbur.policyNone"
+msgstr "لا توجد سياسة مطابقة."
+
+msgid "plugins.themes.tadabbur.slideshow"
+msgstr "عرض الشرائح"
+
+msgid "plugins.themes.tadabbur.playVideo"
+msgstr "تشغيل الفيديو"
+
+msgid "plugins.themes.tadabbur.more"
+msgstr "المزيد"
+
+msgid "plugins.themes.tadabbur.prev"
+msgstr "السابق"
+
+msgid "plugins.themes.tadabbur.next"
+msgstr "التالي"
+
+msgid "plugins.themes.tadabbur.pause"
+msgstr "إيقاف العرض التلقائي"
+
+msgid "plugins.themes.tadabbur.play"
+msgstr "تشغيل العرض التلقائي"

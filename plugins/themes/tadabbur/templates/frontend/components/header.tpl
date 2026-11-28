@@ -20,9 +20,9 @@
 			<div class="tdb-util">
 				<div class="tdb-wrap tdb-util__in">
 					<ul class="tdb-util__ids" dir="ltr">
-						{if $tdbIssnOnline}<li><abbr title="Online ISSN">e-ISSN</abbr> {$tdbIssnOnline|escape}</li>{/if}
-						{if $tdbIssnPrint}<li><abbr title="Print ISSN">p-ISSN</abbr> {$tdbIssnPrint|escape}</li>{/if}
-						{if $tdbLicenseUrl}<li class="tdb-util__oa">Open Access</li>{/if}
+						{if $tdbIssnOnline}<li><a href="{$tdbIssnPortal}{$tdbIssnOnline|escape:"url"}" target="_blank" rel="noopener" title="ISSN Portal"><abbr title="Online ISSN">e-ISSN</abbr> {$tdbIssnOnline|escape}</a></li>{/if}
+						{if $tdbIssnPrint}<li><a href="{$tdbIssnPortal}{$tdbIssnPrint|escape:"url"}" target="_blank" rel="noopener" title="ISSN Portal"><abbr title="Print ISSN">p-ISSN</abbr> {$tdbIssnPrint|escape}</a></li>{/if}
+						{if $tdbLicenseUrl}<li class="tdb-util__oa"><a href="{$tdbLicenseUrl|escape}" target="_blank" rel="noopener license">Open Access</a></li>{/if}
 					</ul>
 					<div class="tdb-util__end">
 						{if $tdbLocales && $tdbLocales|@count > 1}
