@@ -67,7 +67,8 @@
 		var show = function (k) {
 			i = (k + n) % n;
 			Array.prototype.forEach.call(slides, function (s, j) { s.classList.toggle('is-active', j === i); if (j === i) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
-				var v = s.querySelector('video'); if (v && j !== i) v.pause(); });
+				var v = s.querySelector('video'); if (v && j !== i) v.pause();
+				var fr = s.querySelector('iframe'); if (fr && j !== i && fr._tdbBtn) fr.parentNode.replaceChild(fr._tdbBtn, fr); });
 			Array.prototype.forEach.call(dots, function (d, j) { d.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
 		};
 		var stop = function () { clearInterval(timer); timer = null; };
@@ -93,6 +94,7 @@
 			var f = document.createElement('iframe');
 			f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.getAttribute('data-yt')) + '?autoplay=1&rel=0';
 			f.title = b.getAttribute('aria-label') || 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+			f._tdbBtn = b; // restored by show() when the slide is left, which stops playback
 			b.parentNode.replaceChild(f, b);
 		});
 		start();

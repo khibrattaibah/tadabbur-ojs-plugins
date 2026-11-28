@@ -6,6 +6,7 @@
   - Supports images, YouTube (a privacy-friendly `youtube-nocookie` embed that loads only on click) and mp4/webm.
   - Controls: prev/next, dots, pause, swipe and arrow keys. Autoplay pauses on hover, focus or a hidden tab, and is off with reduced motion.
   - When the slideshow is shown, the hero cover is hidden so the cover is not shown twice.
+  - A playing YouTube slide is unloaded when another slide is selected, so playback stops (no audio over the next slide).
 - **Policies hub.** Create a Static Page at `policyHubPath` (default `policies`). The theme appends all policies to it, grouped (`policyHub`: `# Group | Group EN`, then one static-page path per line). Each policy's text can be expanded inline. A diacritic-insensitive Arabic/English instant search is included, and `#p-<path>` deep links open a policy directly.
   - **Every policy keeps its own URL.** The hub links to the original pages, so URLs registered with DOAJ and other bodies are unchanged. Only the navigation menu gets shorter.
 - **ISSN numbers in the top bar** link to their ISSN Portal records. "Open Access" links to the licence.
