@@ -36,7 +36,12 @@ class SuiteMigration extends Migration
     {
         // لا نرمي استثناء: OJS يحذف ملفات الإضافة كاملة إذا فشلت ترقيتها. الفشل يُسجَّل في tdb_migrations،
         // وتمتنع الحزمة عن تحميل الوحدة المتأثرة فقط، ويظهر ذلك في فحص الجاهزية.
-        foreach (self::run() as $err) error_log('[tadabburSuite] migration: ' . $err);
+        // 1.5.1 (مراجعة 28 نوفمبر): run() نفسها لا ترمي الآن، وهذا حاجز أخير لأي خطأ غير متوقع.
+        try {
+            foreach (self::run() as $err) error_log('[tadabburSuite] migration: ' . $err);
+        } catch (\Throwable $e) {
+            error_log('[tadabburSuite] migration (uncaught): ' . $e->getMessage());
+        }
     }
 
     public function down(): void {}
@@ -46,7 +51,8 @@ class SuiteMigration extends Migration
     public static function ensureLedger(): void
     {
         if (Schema::hasTable('tdb_migrations')) return;
-        Schema::create('tdb_migrations', function (Blueprint $t) {
+        // hasTable ثم create ليست ذرّية: تشغيلان متزامنان قد يتسابقان، فيُقبل «الجدول موجود» من الثاني
+        try { Schema::create('tdb_migrations', function (Blueprint $t) {
             $t->bigIncrements('id');
             $t->string('module', 64);
             $t->string('name', 128);
@@ -57,7 +63,9 @@ class SuiteMigration extends Migration
             $t->string('finished_at', 19)->nullable();
             $t->text('error')->nullable();
             $t->unique(['module', 'name'], 'tdb_migrations_uq');
-        });
+        }); } catch (\Throwable $e) {
+            if (!Schema::hasTable('tdb_migrations')) throw $e;
+        }
     }
 
     /** يأخذ القفل ذريًا. false = تشغيل آخر جارٍ. */
@@ -79,9 +87,14 @@ class SuiteMigration extends Migration
     /** @return string[] الأخطاء (فارغ = نجحت كل الوحدات المصرَّح بها) */
     public static function run(): array
     {
-        Modules::registerAutoloader();
-        self::ensureLedger();
-        if (!self::lock()) return ['locked: ترحيل آخر قيد التنفيذ'];
+        // ensureLedger/lock كانتا خارج try؛ أي خطأ فيهما (صلاحيات DDL، انقطاع الاتصال) كان يخرج إلى OJS
+        try {
+            Modules::registerAutoloader();
+            self::ensureLedger();
+            if (!self::lock()) return ['locked: ترحيل آخر قيد التنفيذ (يُعدّ القفل عالقًا بعد ' . intdiv(self::STALE, 60) . ' دقيقة)'];
+        } catch (\Throwable $e) {
+            return ['ledger: ' . $e->getMessage()];
+        }
         $errors = [];
         try {
             foreach (Modules::released() as $key) {
@@ -105,8 +118,10 @@ class SuiteMigration extends Migration
                     DB::table('tdb_migrations')->where($row)->update(['state' => 'failed', 'finished_at' => self::now(), 'error' => mb_substr($e->getMessage(), 0, 2000)]);
                 }
             }
+        } catch (\Throwable $e) {
+            $errors[] = 'run: ' . $e->getMessage();
         } finally {
-            self::unlock($errors ? 'failed' : 'ok');
+            try { self::unlock($errors ? 'failed' : 'ok'); } catch (\Throwable $e) { $errors[] = 'unlock: ' . $e->getMessage(); }
         }
         return $errors;
     }

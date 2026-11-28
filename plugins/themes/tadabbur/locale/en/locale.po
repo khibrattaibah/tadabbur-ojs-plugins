@@ -110,7 +110,7 @@ msgid "plugins.themes.tadabbur.readAbstract"
 msgstr "Abstract & details"
 
 msgid "plugins.themes.tadabbur.stArticles"
-msgstr "published articles"
+msgstr "peer-reviewed articles published"
 
 msgid "plugins.themes.tadabbur.stIssues"
 msgstr "issues"
@@ -174,3 +174,6 @@ msgstr "Pause autoplay"
 
 msgid "plugins.themes.tadabbur.play"
 msgstr "Start autoplay"
+
+msgid "plugins.themes.tadabbur.statsMethod"
+msgstr "Method: submissions to peer-reviewed sections in the last 3 years; acceptance = final accept decisions out of all final decisions; first decision = first accept, revisions or decline, counted from submission."

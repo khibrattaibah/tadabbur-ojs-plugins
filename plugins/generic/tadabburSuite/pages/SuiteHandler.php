@@ -52,6 +52,11 @@ class SuiteHandler extends Handler
         if (!$this->plugin->isManager($request)) { http_response_code(403); echo self::e($this->t('forbidden')); exit; }
         if ($post && (!$request->isPost() || !$request->checkCSRF())) { http_response_code(400); echo 'Bad request'; exit; }
     }
+    private function isSiteAdmin($request): bool
+    {
+        $u = $request->getUser();
+        return $u && $u->hasRole([\PKP\security\Role::ROLE_ID_SITE_ADMIN], \PKP\core\PKPApplication::SITE_CONTEXT_ID);
+    }
     private function back($request, string $msg = '', bool $ok = true): void
     {
         $request->redirectUrl($this->url($request, 'index', $msg !== '' ? ['m' => $msg, 'ok' => $ok ? 1 : 0] : []));
@@ -88,7 +93,7 @@ class SuiteHandler extends Handler
         }
         $all = Modules::all();
         $mig = SuiteMigration::status();
-        $checks = Readiness::run($cid); $tally = Readiness::tally($checks);
+        $checks = Readiness::run($cid, $this->isSiteAdmin($request)); $tally = Readiness::tally($checks);
         $released = Modules::released();
         $h .= '<div class="tdb-head"><p class="tdb-lead">' . $this->t('intro', ['v' => TadabburSuitePlugin::VERSION]) . '</p></div>'
             . '<div class="tdb-stats">'
@@ -197,7 +202,7 @@ class SuiteHandler extends Handler
     {
         $this->gate($request);
         $cid = (int) $request->getContext()->getId();
-        $checks = Readiness::run($cid); $t = Readiness::tally($checks);
+        $checks = Readiness::run($cid, $this->isSiteAdmin($request)); $t = Readiness::tally($checks);
         $lab = ['ok' => $this->t('rd.ok'), 'fail' => $this->t('rd.fail'), 'unknown' => $this->t('rd.unknown'), 'info' => $this->t('rd.info')];
         $kind = ['ok' => 'ok', 'fail' => 'bad', 'unknown' => 'warn', 'info' => 'info'];
         $h = '<div class="tdb-head"><p class="tdb-lead">' . $this->t('rd.lead') . '</p></div><div class="tdb-stats">'

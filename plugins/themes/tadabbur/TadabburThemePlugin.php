@@ -78,6 +78,8 @@ class TadabburThemePlugin extends ThemePlugin
             'description' => 'مثال: حاصلة على معايير اعتماد معامل التأثير والاستشهاد العربي (أرسيف) للفئة Q2 لعام 2025.']);
         $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => false,
             'description' => 'فعّله بعد اعتماد المجلة في خدمة Crossmark لدى Crossref وإيداع بيانات Crossmark مع كل DOI، وإلا ظهر للقارئ أن البحث غير مشارك.']);
+        $this->addOption('editorialStats', 'FieldOptions', ['label' => 'مؤشرات التحرير في الواجهة', 'options' => [['value' => true, 'label' => 'إظهار «نسبة القبول» و«أيام القرار الأول» (بالتعريف الموثّق في docs/ar/METRICS.md) مع سطر المنهجية']], 'default' => false,
+            'description' => 'معطّل افتراضيًا حتى تعتمد هيئة التحرير التعريف وتراجع الأرقام.']);
         $this->addOption('slideshow', 'FieldOptions', ['label' => 'عرض الشرائح (سلايد شو)', 'options' => [['value' => true, 'label' => 'عرض الشرائح في الصفحة الرئيسة: العدد الحالي + الإعلانات ذات الصور + الشرائح المضافة يدويًا']], 'default' => true]);
         $this->addOption('slides', 'FieldTextarea', ['label' => 'شرائح إضافية (سطر لكل شريحة: رابط الصورة أو الفيديو|العنوان|الرابط|وصف قصير)',
             'description' => 'الصورة: رابط ملف مرفوع على الموقع. الفيديو: رابط YouTube أو ملف mp4. مثال: /public/journals/1/slide-conf.jpg|مؤتمر تدبر 2026|/tadabburmag/announcement/view/40|التسجيل مفتوح']);
@@ -183,6 +185,7 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbIndexBadge' => $this->localized('indexingBadge'),
             'tdbIndexNote' => $this->localized('indexingNote'),
             'tdbTicker' => (bool) $this->getOption('newsTicker'),
+            'tdbStatsNote' => (bool) $this->getOption('editorialStats'),
             'tdbIssnPortal' => 'https://portal.issn.org/resource/ISSN/',
             'tdbPolicies' => $this->policyLinks($request),
             'tdbLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-tadabbur.png',
@@ -308,40 +311,68 @@ class TadabburThemePlugin extends ThemePlugin
         $tm->addJavaScript('tdbCrossmark', 'https://crossmark-cdn.crossref.org/widget/v2.0/widget.js', ['contexts' => 'frontend', 'inline' => false]);
     }
 
-    /** مؤشرات حيّة للصفحة الرئيسة (تُحسب من بيانات OJS وتُخزَّن ساعة) */
+    /**
+     * مؤشرات الصفحة الرئيسة (تُحسب من بيانات OJS وتُخزَّن ساعة).
+     * التعريفات (2.2.0، بعد مراجعة 28 نوفمبر):
+     *  - «بحث محكّم منشور»: بحوث منشورة (status=3) نسختها الحالية في قسم محكَّم (sections.meta_reviewed=1).
+     *  - «نسبة القبول»: من البحوث المقدَّمة في آخر 3 سنوات في الأقسام المحكّمة والتي صدر فيها قرار نهائي:
+     *      مقبول = Decision::ACCEPT فقط (لا يُحسب SKIP_EXTERNAL_REVIEW)، مرفوض = DECLINE أو INITIAL_DECLINE
+     *      ما لم يُلغَ بـ REVERT_DECLINE / REVERT_INITIAL_DECLINE لاحقًا.
+     *  - «أيام حتى القرار الأول (الوسيط)»: من تاريخ التقديم إلى أول قرار تحريري جوهري
+     *      (ACCEPT, PENDING_REVISIONS, RESUBMIT, DECLINE, INITIAL_DECLINE)؛ لا يُحسب الإرسال للتحكيم ولا التوصيات.
+     *  - المؤشران الأخيران لا يظهران إلا إذا فعّل المدير الخيار editorialStats، ومعهما سطر المنهجية.
+     */
     private function homeStats(int $cid): array
     {
-        $key = 'homeStats_' . $cid;
+        $key = 'homeStats2_' . $cid;
         $cached = json_decode((string) $this->getSetting($cid, $key), true);
         if (is_array($cached) && ($cached['t'] ?? 0) > time() - 3600) $s = $cached['s'];
         else {
-            $s = [];
-            try {
-                $s['articles'] = DB::table('submissions')->where('context_id', $cid)->where('status', 3)->count();
-                $s['issues'] = DB::table('issues')->where('journal_id', $cid)->where('published', 1)->count();
-                $since = date('Y-m-d', strtotime('-3 years'));
-                $dec = DB::table('edit_decisions as d')->join('submissions as s', 's.submission_id', '=', 'd.submission_id')->where('s.context_id', $cid)->where('d.date_decided', '>=', $since)
-                    ->select('d.submission_id', 'd.decision', 'd.date_decided', 's.date_submitted')->orderBy('d.date_decided')->get();
-                $acc = []; $rej = []; $first = [];
-                foreach ($dec as $d) {
-                    $sid = (int) $d->submission_id;
-                    if (in_array((int) $d->decision, [2, 17], true)) $acc[$sid] = 1;
-                    if (in_array((int) $d->decision, [6, 8], true)) $rej[$sid] = 1;
-                    if (!isset($first[$sid]) && $d->date_submitted) $first[$sid] = max(0, (int) round((strtotime((string) $d->date_decided) - strtotime((string) $d->date_submitted)) / 86400));
-                }
-                $done = count($acc) + count(array_diff_key($rej, $acc));
-                $s['acceptance'] = $done >= 5 ? (int) round(100 * count($acc) / $done) : null;
-                sort($first);
-                $s['decision'] = count($first) >= 5 ? $first[intdiv(count($first), 2)] : null;
-            } catch (\Throwable $e) { error_log('[tadabbur theme] stats: ' . $e->getMessage()); }
+            $s = self::computeStats($cid);
             $this->updateSetting($cid, $key, json_encode(['t' => time(), 's' => $s]), 'string');
         }
         $out = [];
         if (!empty($s['articles'])) $out[] = ['value' => (string) $s['articles'], 'label' => __('plugins.themes.tadabbur.stArticles')];
         if (!empty($s['issues'])) $out[] = ['value' => (string) $s['issues'], 'label' => __('plugins.themes.tadabbur.stIssues')];
-        if (isset($s['acceptance']) && $s['acceptance'] !== null) $out[] = ['value' => $s['acceptance'] . '%', 'label' => __('plugins.themes.tadabbur.stAcceptance')];
-        if (isset($s['decision']) && $s['decision'] !== null) $out[] = ['value' => (string) $s['decision'], 'label' => __('plugins.themes.tadabbur.stDecision')];
+        if ($this->getOption('editorialStats')) {
+            if (isset($s['acceptance']) && $s['acceptance'] !== null) $out[] = ['value' => $s['acceptance'] . '%', 'label' => __('plugins.themes.tadabbur.stAcceptance')];
+            if (isset($s['decision']) && $s['decision'] !== null) $out[] = ['value' => (string) $s['decision'], 'label' => __('plugins.themes.tadabbur.stDecision')];
+        }
         return $out;
+    }
+
+    /** @return array{articles:?int,issues:?int,acceptance:?int,decision:?int,n:int} */
+    public static function computeStats(int $cid): array
+    {
+        $D = \PKP\decision\Decision::class;
+        $s = ['articles' => null, 'issues' => null, 'acceptance' => null, 'decision' => null, 'n' => 0];
+        try {
+            $reviewed = fn ($q) => $q->join('publications as p', 'p.publication_id', '=', 's.current_publication_id')
+                ->join('sections as sec', 'sec.section_id', '=', 'p.section_id')->where('sec.meta_reviewed', 1);
+            $s['articles'] = $reviewed(DB::table('submissions as s'))->where('s.context_id', $cid)->where('s.status', 3)->count();
+            $s['issues'] = DB::table('issues')->where('journal_id', $cid)->where('published', 1)->count();
+            $since = date('Y-m-d', strtotime('-3 years'));
+            $rows = $reviewed(DB::table('edit_decisions as d')->join('submissions as s', 's.submission_id', '=', 'd.submission_id'))
+                ->where('s.context_id', $cid)->where('s.date_submitted', '>=', $since)
+                ->select('d.submission_id', 'd.decision', 'd.date_decided', 's.date_submitted')->orderBy('d.date_decided')->get();
+            $final = []; $first = [];
+            $substantive = [$D::ACCEPT, $D::PENDING_REVISIONS, $D::RESUBMIT, $D::DECLINE, $D::INITIAL_DECLINE];
+            foreach ($rows as $r) {
+                $sid = (int) $r->submission_id; $dec = (int) $r->decision;
+                if ($dec === $D::ACCEPT) $final[$sid] = 'acc';
+                elseif (in_array($dec, [$D::DECLINE, $D::INITIAL_DECLINE], true)) $final[$sid] = 'rej';
+                elseif (in_array($dec, [$D::REVERT_DECLINE, $D::REVERT_INITIAL_DECLINE], true) && ($final[$sid] ?? '') === 'rej') unset($final[$sid]);
+                if (!isset($first[$sid]) && in_array($dec, $substantive, true) && $r->date_submitted) {
+                    $first[$sid] = max(0, (int) round((strtotime((string) $r->date_decided) - strtotime((string) $r->date_submitted)) / 86400));
+                }
+            }
+            $acc = count(array_filter($final, fn ($v) => $v === 'acc'));
+            $s['n'] = count($final);
+            $s['acceptance'] = $s['n'] >= 10 ? (int) round(100 * $acc / $s['n']) : null;
+            $f = array_values($first); sort($f); $n = count($f);
+            $s['decision'] = $n >= 10 ? (int) round($n % 2 ? $f[intdiv($n, 2)] : ($f[$n / 2 - 1] + $f[$n / 2]) / 2) : null;
+        } catch (\Throwable $e) { error_log('[tadabbur theme] stats: ' . $e->getMessage()); }
+        return $s;
     }
 
     private function jsonLd($tm, $request, $context): void

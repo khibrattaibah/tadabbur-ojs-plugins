@@ -10,6 +10,15 @@
 - **Policies hub.** Create a Static Page at `policyHubPath` (default `policies`). The theme appends all policies to it, grouped (`policyHub`: `# Group | Group EN`, then one static-page path per line). Each policy's text can be expanded inline. A diacritic-insensitive Arabic/English instant search is included, and `#p-<path>` deep links open a policy directly.
   - **Every policy keeps its own URL.** The hub links to the original pages, so URLs registered with DOAJ and other bodies are unchanged. Only the navigation menu gets shorter.
 - **ISSN numbers in the top bar** link to their ISSN Portal records. "Open Access" links to the licence.
+- **Home indicators (review of 2026-11-28):**
+  - The definitions are corrected and documented in `docs/ar/METRICS.md`:
+    - acceptance counts `ACCEPT` only, with `SKIP_EXTERNAL_REVIEW` no longer counted, and reverts are honoured;
+    - "first decision" means the first substantive decision, not "send to review" or a recommendation;
+    - the window is by submission date;
+    - only peer-reviewed sections (`meta_reviewed=1`) are counted;
+    - a true median is used, with a minimum of 10.
+  - Acceptance rate and decision time are now **hidden by default** behind the new option `editorialStats`. When they are shown, a method note appears under them.
+  - The "published articles" label becomes "peer-reviewed articles published".
 - Mobile guard: images, iframes, videos and tables inside page content never overflow the screen. Wide tables scroll inside their own box.
 
 ## 2.1.0 — 2026-11-26

@@ -44,6 +44,7 @@
 							<div><dt>{$s.label|escape}</dt><dd data-count="{$s.value|escape}">{$s.value|escape}</dd></div>
 						{/foreach}
 					</dl>
+					{if $tdbStatsNote}<p class="tdb-metrics__note">{translate key="plugins.themes.tadabbur.statsMethod"}</p>{/if}
 				{/if}
 			</div>
 			<div class="tdb-hero__media">

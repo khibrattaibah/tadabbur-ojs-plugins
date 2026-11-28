@@ -110,7 +110,7 @@ msgid "plugins.themes.tadabbur.readAbstract"
 msgstr "الملخص والتفاصيل"
 
 msgid "plugins.themes.tadabbur.stArticles"
-msgstr "بحث منشور"
+msgstr "بحث محكّم منشور"
 
 msgid "plugins.themes.tadabbur.stIssues"
 msgstr "عدد صادر"
@@ -119,7 +119,7 @@ msgid "plugins.themes.tadabbur.stAcceptance"
 msgstr "نسبة القبول"
 
 msgid "plugins.themes.tadabbur.stDecision"
-msgstr "يومًا للقرار الأول (الوسيط)"
+msgstr "يومًا حتى القرار الأول (الوسيط)"
 
 msgid "plugins.themes.tadabbur.crossmark"
 msgstr "التحقق من حالة البحث عبر Crossmark"
@@ -174,3 +174,6 @@ msgstr "إيقاف العرض التلقائي"
 
 msgid "plugins.themes.tadabbur.play"
 msgstr "تشغيل العرض التلقائي"
+
+msgid "plugins.themes.tadabbur.statsMethod"
+msgstr "المنهجية: البحوث المقدَّمة في الأقسام المحكّمة خلال آخر 3 سنوات؛ القبول = قرار قبول نهائي من مجموع القرارات النهائية؛ القرار الأول = أول قبول أو طلب تعديل أو رفض محسوبًا من تاريخ التقديم."

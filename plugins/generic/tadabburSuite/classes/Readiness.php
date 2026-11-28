@@ -35,9 +35,12 @@ final class Readiness
     public const STUCK_JOB_MINUTES = 15;
 
     /** @return array<int,array{group:string,id:string,status:string,label:string,detail:string}> */
-    public static function run(int $cid): array
+    public static function run(int $cid, bool $siteAdmin = true): array
     {
         $c = [];
+        // 1.5.1: بيانات المنصة (المسارات، إعدادات كل المجلات، الطابور، عدد المجلات) لمدير الموقع فقط؛
+        // مدير المجلة يرى الحالة دون التفاصيل العابرة للمجلات.
+        $site = fn (string $detail) => $siteAdmin ? $detail : 'التفاصيل على مستوى المنصة متاحة لمدير الموقع فقط';
         $add = function (string $group, string $id, string $status, string $label, string $detail = '') use (&$c) {
             $c[] = ['group' => $group, 'id' => $id, 'status' => $status, 'label' => $label, 'detail' => $detail];
         };
@@ -71,7 +74,7 @@ final class Readiness
         $vs = array_map(fn ($v) => $v['type'] . '/' . $v['product'] . ' ' . $v['version'], $leg['versions']);
         $add('identity', 'legacyVersions', $vs ? 'fail' : 'ok', 'سجلات إصدارات قديمة لوحدات كمنتجات مستقلة', $vs ? implode('، ', $vs) . ' — تُعالج بخطة ترحيل موثقة مع OJT، لا بحذف أو خفض يدوي' : 'لا يوجد');
         $st = array_map(fn ($k, $n) => $k . ' (' . $n . ')', array_keys($leg['settings']), $leg['settings']);
-        $add('identity', 'legacySettings', 'info', 'إعدادات قديمة محفوظة في plugin_settings', $st ? implode('، ', $st) . ' — محفوظة ولم تُمسّ' : 'لا يوجد');
+        $add('identity', 'legacySettings', 'info', 'إعدادات قديمة محفوظة في plugin_settings', $site($st ? implode('، ', $st) . ' — محفوظة ولم تُمسّ' : 'لا يوجد'));
 
         // ---------------- الترحيل
         $status = SuiteMigration::status();
@@ -86,10 +89,10 @@ final class Readiness
 
         // ---------------- الملفات
         $files = rtrim((string) Config::getVar('files', 'files_dir'), '/');
-        $add('storage', 'files', is_dir($files) && is_writable($files) ? 'ok' : 'fail', 'مجلد الملفات', $files . ' — ' . (is_dir($files) ? (is_writable($files) ? 'قابل للكتابة' : 'غير قابل للكتابة') : 'غير موجود'));
+        $add('storage', 'files', is_dir($files) && is_writable($files) ? 'ok' : 'fail', 'مجلد الملفات', ($siteAdmin ? $files : 'files_dir') . ' — ' . (is_dir($files) ? (is_writable($files) ? 'قابل للكتابة' : 'غير قابل للكتابة') : 'غير موجود'));
         $add('storage', 'filesOutside', 'unknown', 'مجلد الملفات خارج الجذر العام', 'يتطلب فحص إعداد الخادم؛ لا نستطيع التحقق من التطبيق ما إذا كان الوصول المباشر عبر الويب ممنوعًا');
         $cache = rtrim((string) Core::getBaseDir(), '/') . '/cache';
-        $add('storage', 'cache', is_dir($cache) && is_writable($cache) ? 'ok' : 'fail', 'مجلد التخزين المؤقت', $cache);
+        $add('storage', 'cache', is_dir($cache) && is_writable($cache) ? 'ok' : 'fail', 'مجلد التخزين المؤقت', $site($cache));
 
         // ---------------- البريد والمهام
         $mail = (string) Config::getVar('email', 'default');
@@ -109,7 +112,7 @@ final class Readiness
             $ageMin = $oldest ? (int) floor((time() - $oldest) / 60) : 0;
             $stuck = $jobs > 0 && $ageMin >= self::STUCK_JOB_MINUTES;
             $add('ops', 'queue', ($failed > 0 || $stuck) ? 'fail' : 'unknown', 'طابور المهام (database)',
-                'معلّقة: ' . $jobs . ($jobs ? ' · أقدمها منذ ' . $ageMin . ' د' : '') . ' · فاشلة: ' . $failed . ' · job_runner في config: ' . ($runner ? 'On' : 'Off')
+                !$siteAdmin ? $site('') : 'معلّقة: ' . $jobs . ($jobs ? ' · أقدمها منذ ' . $ageMin . ' د' : '') . ' · فاشلة: ' . $failed . ' · job_runner في config: ' . ($runner ? 'On' : 'Off')
                 . ($stuck ? ' — مهام عالقة؛ العامل لا يعمل فيما يبدو' : ' — لا دليل على أن عاملًا ينفّذ المهام فعلًا؛ يلزم تأكيد طريقة تشغيله مع OJT وتنفيذ مهمة اختبار'));
         }
         $add('ops', 'scheduler', 'unknown', 'المهام المجدولة (cron)', 'لا يمكن التحقق من داخل التطبيق أن cron الخادم يستدعي المجدول');
@@ -117,7 +120,7 @@ final class Readiness
 
         // ---------------- السياق
         $n = 0; try { $n = (int) DB::table('journals')->count(); } catch (\Throwable $e) {}
-        $add('context', 'journals', 'info', 'عدد المجلات في المنصة: ' . $n, 'هوية كل مجلة (التوقيع والختم والترويسة) معزولة في مجلد مستقل');
+        $add('context', 'journals', 'info', 'عدد المجلات في المنصة: ' . ($siteAdmin ? $n : '—'), 'هوية كل مجلة (التوقيع والختم والترويسة) معزولة في مجلد مستقل');
         $enabled = [];
         try { $enabled = array_filter(explode(',', (string) DB::table('plugin_settings')->where('plugin_name', 'tadabbursuiteplugin')->where('context_id', $cid)->where('setting_name', 'enabledModules')->value('setting_value'))); } catch (\Throwable $e) {}
         $add('context', 'enabled', 'info', 'وحدات مفعّلة لهذه المجلة: ' . count($enabled), $enabled ? implode('، ', $enabled) : 'لا شيء — لا تُفعَّل وحدة تلقائيًا');
