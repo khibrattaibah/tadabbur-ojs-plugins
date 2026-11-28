@@ -110,7 +110,7 @@ msgid "plugins.themes.tadabbur.readAbstract"
 msgstr "الملخص والتفاصيل"
 
 msgid "plugins.themes.tadabbur.stArticles"
-msgstr "بحث منشور"
+msgstr "بحث محكّم منشور"
 
 msgid "plugins.themes.tadabbur.stIssues"
 msgstr "عدد صادر"
@@ -119,4 +119,61 @@ msgid "plugins.themes.tadabbur.stAcceptance"
 msgstr "نسبة القبول"
 
 msgid "plugins.themes.tadabbur.stDecision"
-msgstr "يومًا للقرار الأول (الوسيط)"
+msgstr "يومًا حتى القرار الأول (الوسيط)"
+
+msgid "plugins.themes.tadabbur.crossmark"
+msgstr "التحقق من حالة البحث عبر Crossmark"
+
+msgid "plugins.themes.tadabbur.share"
+msgstr "مشاركة"
+
+msgid "plugins.themes.tadabbur.copyLink"
+msgstr "نسخ رابط البحث"
+
+msgid "plugins.themes.tadabbur.latestNews"
+msgstr "آخر الأخبار"
+
+msgid "plugins.themes.tadabbur.all"
+msgstr "الكل"
+
+msgid "plugins.themes.tadabbur.indexingTitle"
+msgstr "التصنيف والفهرسة"
+
+msgid "plugins.themes.tadabbur.backToTop"
+msgstr "العودة إلى الأعلى"
+
+msgid "plugins.themes.tadabbur.policySearch"
+msgstr "ابحث في السياسات…"
+
+msgid "plugins.themes.tadabbur.policyGroups"
+msgstr "مجموعات السياسات"
+
+msgid "plugins.themes.tadabbur.policyOpen"
+msgstr "فتح السياسة في صفحة مستقلة"
+
+msgid "plugins.themes.tadabbur.policyNone"
+msgstr "لا توجد سياسة مطابقة."
+
+msgid "plugins.themes.tadabbur.slideshow"
+msgstr "عرض الشرائح"
+
+msgid "plugins.themes.tadabbur.playVideo"
+msgstr "تشغيل الفيديو"
+
+msgid "plugins.themes.tadabbur.more"
+msgstr "المزيد"
+
+msgid "plugins.themes.tadabbur.prev"
+msgstr "السابق"
+
+msgid "plugins.themes.tadabbur.next"
+msgstr "التالي"
+
+msgid "plugins.themes.tadabbur.pause"
+msgstr "إيقاف العرض التلقائي"
+
+msgid "plugins.themes.tadabbur.play"
+msgstr "تشغيل العرض التلقائي"
+
+msgid "plugins.themes.tadabbur.statsMethod"
+msgstr "المنهجية: البحوث المقدَّمة في الأقسام المحكّمة خلال آخر 3 سنوات؛ القبول = قرار قبول نهائي من مجموع القرارات النهائية؛ القرار الأول = أول قبول أو طلب تعديل أو رفض محسوبًا من تاريخ التقديم."

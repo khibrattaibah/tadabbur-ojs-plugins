@@ -400,3 +400,242 @@ body.tdb2 [lang="en"], body.tdb2 [dir="ltr"] { line-height: 1.6; }
 @media (max-width: 760px) { .tdb2 .obj_article_summary.tdb-acard { padding: 14px 16px; } }
 .tdb2 .page_login .cmp_form input[type="text"], .tdb2 .page_login .cmp_form input[type="password"], .tdb2 .page_register .cmp_form input:not([type="checkbox"]), .tdb2 .page_lost_password input[type="email"] { width: 100%; }
 @media (max-width: 520px) { .tdb2 .tdb-util__ids { display: none; } .tdb2 .tdb-util__in { justify-content: center; } }
+
+/* ==========================================================================
+   OJT staging layout fixes (2026-11-12) — layout/positioning only, no content
+   or colour changes. Reason: rules from the parent default theme (sidebar
+   float, announcement "highlight_first" widths, negative margins) win over
+   the theme's own rules on the journal home page.
+   ========================================================================== */
+
+/* 1. Home page: the sidebar is hidden there, so the main column must use the
+      full width instead of a 1200px right-floated column (left 200px gap,
+      content stuck to the right edge). */
+html body.tdb2.pkp_page_index .pkp_structure_content.has_sidebar .pkp_structure_main,
+html body.tdb2 .pkp_structure_main:has(> .tdb-home) { float: none; width: auto; max-width: none; margin: 0; }
+
+/* 2. "Highlights" box: negative top margin made it slide under the facts card. */
+html body.tdb2 .tdb-home .highlights { margin: 28px 0 0; }
+
+/* 3. Announcements on the home page: neutralise default-theme float/width
+      rules so the cards sit in the theme's grid. */
+html body.tdb2 .tdb-news .cmp_announcements { margin: 0; }
+html body.tdb2 .tdb-news .cmp_announcements::before, html body.tdb2 .tdb-news .cmp_announcements::after { display: none; } /* clearfix pseudo-elements were taking a grid cell */
+html body.tdb2 .tdb-news .cmp_announcements > a:not([href]),
+html body.tdb2 .tdb-news .cmp_announcements > h2 { position: absolute !important; left: -9999px; clip: rect(0 0 0 0); width: 0; height: 0; padding: 0 !important; border: 0 !important; overflow: hidden; background: none; }
+html body.tdb2 .tdb-news .cmp_announcements > .more { display: contents; }
+html body.tdb2 .tdb-news .cmp_announcements .obj_announcement_summary { float: none; width: auto; max-width: none; position: static; inset: auto; }
+html body.tdb2 .tdb-news .cmp_announcements .more > .obj_announcement_summary { background: #fff; border: 1px solid @tdb-line !important; border-radius: @tdb-r; padding: 18px !important; margin: 0 !important; }
+html body.tdb2 .tdb-news .cmp_announcements .obj_announcement_summary_details { width: auto; float: none; }
+
+/* 4. Main menu: keep all items on one row next to the search box on desktop. */
+@media (min-width: 1021px) {
+  html body.tdb2 .pkp_navigation_primary_row { flex: 1 1 auto; min-width: 0; }
+  html body.tdb2 .pkp_navigation_primary { flex-wrap: nowrap; }
+  html body.tdb2 .pkp_navigation_primary > li > a { padding: 14px 10px; white-space: nowrap; }
+  html body.tdb2 .tdb-search { min-width: 220px; flex: 0 1 260px; }
+}
+
+/* 5. Small screens: the user menu (dashboard / profile / logout) was always
+      open over the header; show it only on tap/hover like on desktop. */
+@media (max-width: 991px) {
+  html body.tdb2 .tdb-user .pkp_navigation_user > li { position: relative; }
+  html body.tdb2 .tdb-user .pkp_navigation_user > li > ul { display: none; position: absolute; top: 100%; inset-inline-start: 0; z-index: 1000; min-width: 210px; padding: 6px; margin: 4px 0 0; }
+  html body.tdb2 .tdb-user .pkp_navigation_user > li:hover > ul,
+  html body.tdb2 .tdb-user .pkp_navigation_user > li:focus-within > ul { display: block; }
+}
+
+/* 6. Small screens: hamburger lines were pushed below/right of their button by
+      the parent theme's .pkp_site_nav_toggle span offsets. */
+html body.tdb2 .tdb-burger span { top: 0; left: auto; right: auto; margin: 0; }
+
+/* 7. Small screens: the parent theme makes .pkp_site_name absolute on mobile, so
+      the journal name/logo hung half outside the white header bar. */
+@media (max-width: 991px) {
+  html body.tdb2 .tdb-brandrow .pkp_site_name.tdb-brand { position: static; top: auto; left: auto; right: auto; height: auto; overflow: visible; }
+  html body.tdb2 .tdb-brandrow .pkp_site_name_wrapper { height: auto; flex: 1 1 auto; min-width: 0; }
+}
+
+/* 8. Footer: when the journal has its own Page Footer (Settings > Website >
+      Appearance), show that footer as the main footer, full width, like on the
+      current site; the theme's generated link grid is hidden so links are not
+      shown twice. Without a Page Footer the theme grid is used as before. */
+html body.tdb2 .tdb-footer .pkp_structure_footer { margin: 0; max-width: none; width: auto; }
+html body.tdb2 .tdb-footer:has(.pkp_footer_content) .tdb-footer__grid { display: none; }
+html body.tdb2 .tdb-footer .pkp_footer_content { max-width: none; padding: 0; margin: 0; text-align: start; }
+html body.tdb2 .tdb-footer .pkp_footer_content > footer { margin: 0 !important; }
+html body.tdb2 .tdb-footer .pkp_footer_content a { text-decoration: none; }
+html body.tdb2 .tdb-footer .pkp_footer_content a:hover { text-decoration: underline; }
+
+/* 9. Floating WhatsApp button (was hard-coded in the old Bootstrap 3 footer;
+      now a theme option "whatsapp"). Bottom-left like on the current site. */
+html body.tdb2 .tdb-wa {
+  position: fixed; bottom: 20px; left: 20px; z-index: 1000;
+  width: 60px; height: 60px; border-radius: 50%;
+  background: #25D366 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='white'><path d='M16.001 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.6 4.46 1.73 6.4L3.2 28.8l6.59-1.7a12.74 12.74 0 0 0 6.2 1.6h.01c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.7-12.8-12.7zm0 23.2h-.01a10.4 10.4 0 0 1-5.3-1.45l-.38-.22-3.9 1 1.04-3.8-.25-.39a10.36 10.36 0 0 1-1.59-5.54c0-5.74 4.66-10.4 10.4-10.4 2.78 0 5.39 1.08 7.35 3.05a10.33 10.33 0 0 1 3.05 7.36c0 5.74-4.67 10.39-10.41 10.39zm5.7-7.79c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-1 1.23-.18.21-.37.23-.68.08-.31-.16-1.32-.49-2.51-1.56-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.63.14-.14.31-.37.47-.55.16-.19.21-.31.31-.52.1-.21.05-.39-.02-.55-.08-.16-.71-1.71-.97-2.34-.26-.62-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.39-.29.31-1.1 1.08-1.1 2.63 0 1.55 1.13 3.05 1.29 3.26.16.21 2.23 3.4 5.4 4.77.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.85-.76 2.11-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37z'/></svg>") no-repeat center / 58%;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, .4); transition: transform .2s ease, box-shadow .2s ease;
+}
+html body.tdb2 .tdb-wa:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(37, 211, 102, .6); }
+@media (max-width: 768px) { html body.tdb2 .tdb-wa { width: 50px; height: 50px; bottom: 15px; left: 15px; } }
+@media print { html body.tdb2 .tdb-wa { display: none; } }
+/* keep the bottom credit line clear of the floating button */
+html body.tdb2 .tdb-footer__bottom-in { padding-left: 90px; }
+@media (max-width: 768px) { html body.tdb2 .tdb-footer__bottom-in { padding-left: 20px; padding-bottom: 76px; } }
+
+/* 10. Footer licence badge: keep the size given in the Page Footer HTML
+       (80 x 28) instead of stretching to the column width. */
+html body.tdb2 .tdb-footer .pkp_footer_content img { width: 80px !important; max-width: 80px !important; height: auto !important; }
+html body.tdb2 .tdb-footer .pkp_footer_content a:has(> img) { flex: 0 0 auto; }
+
+/* ==========================================================================
+   2.0.2 follow-up (2026-11-26) — found while reviewing the OJT staging site.
+   ========================================================================== */
+/* 6b. Hamburger: the parent theme also gives the span transform:translate(-50%,-50%),
+       height 3px and a white bottom border, so the lines sat 10px off-centre. */
+html body.tdb2 .tdb-burger span { transform: none; height: 2px; border: 0; }
+/* 5b. Small screens: parent theme draws a separator above the user menu in the top bar. */
+@media (max-width: 991px) {
+  html body.tdb2 .tdb-user .pkp_navigation_user { border: 0; }
+}
+
+/* ==========================================================================
+   2.1 (2026-11-26) — international-standards panel, Crossmark, news ticker,
+   sharing and light interactivity. All motion respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* News ticker (latest announcements) */
+.tdb2 .tdb-ticker { background: #fff; border-bottom: 1px solid @tdb-line; font-size: 14px; }
+.tdb2 .tdb-ticker__in { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.tdb2 .tdb-ticker__label { flex: none; background: @tdb-primary; color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 6px; font-size: 13px; }
+.tdb2 .tdb-ticker__track { flex: 1 1 auto; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.tdb2 .tdb-ticker__list { display: inline-flex; gap: 40px; margin: 0; padding: 0; list-style: none; white-space: nowrap; animation: tdb-ticker 40s linear infinite; }
+.tdb2 .tdb-ticker__track:hover .tdb-ticker__list, .tdb2 .tdb-ticker__track:focus-within .tdb-ticker__list { animation-play-state: paused; }
+.tdb2 .tdb-ticker__list a { color: @tdb-ink; text-decoration: none; }
+.tdb2 .tdb-ticker__list a:hover { color: @tdb-link; text-decoration: underline; }
+.tdb2 .tdb-ticker__list time { color: @tdb-gold-d; font-size: 12px; margin-inline-end: 6px; }
+.tdb2 .tdb-ticker__all { flex: none; font-weight: 700; color: @tdb-link; text-decoration: none; font-size: 13px; }
+@keyframes tdb-ticker { from { transform: translateX(0); } to { transform: translateX(50%); } }
+body.tdb2:not([dir="rtl"]) .tdb-ticker__list { animation-name: tdb-ticker-ltr; }
+@keyframes tdb-ticker-ltr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 600px) { .tdb2 .tdb-ticker__all { display: none; } .tdb2 .tdb-ticker__label { font-size: 12px; padding: 3px 8px; } }
+
+/* Classification & indexing panel (home, right below the facts card) */
+.tdb2 .tdb-indexpanel { margin-top: 28px; background: linear-gradient(135deg, @tdb-primary, @tdb-deep); color: #fff; border-radius: @tdb-r; padding: 26px 28px; box-shadow: @tdb-sh; display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 18px 28px; align-items: center; border-top: 3px solid @tdb-accent; }
+.tdb2 .tdb-indexpanel__head .tdb-kicker { color: @tdb-accent; margin: 0 0 4px; }
+.tdb2 .tdb-indexpanel__head h2 { color: #fff; margin: 0; font-size: 22px; }
+.tdb2 .tdb-indexpanel__badge { grid-column: 1; display: flex; flex-direction: column; gap: 6px; }
+.tdb2 .tdb-indexpanel__badge b { display: inline-block; align-self: flex-start; background: @tdb-accent; color: @tdb-ink; padding: 6px 14px; border-radius: 6px; font-size: 15px; }
+.tdb2 .tdb-indexpanel__badge span { color: #eadfcb; font-size: 13.5px; line-height: 1.7; }
+.tdb2 .tdb-indexpanel__list { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tdb2 .tdb-indexpanel__list > li > a, .tdb2 .tdb-indexpanel__list > li > span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 8px 12px; background: #fff; color: @tdb-ink; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13.5px; text-align: center; transition: transform .2s ease, box-shadow .2s ease; }
+.tdb2 .tdb-indexpanel__list > li > a:hover, .tdb2 .tdb-indexpanel__list > li > a:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
+.tdb2 .tdb-indexpanel__list img { max-height: 32px; max-width: 96px; width: auto; height: auto; object-fit: contain; }
+.tdb2 .tdb-indexpanel__list img + .tdb-indexpanel__name { .sr-only-ish(); }
+.sr-only-ish() { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) {
+  .tdb2 .tdb-indexpanel { grid-template-columns: 1fr; padding: 20px 16px; }
+  .tdb2 .tdb-indexpanel__list { grid-column: 1; grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Article page: Crossmark + share */
+.tdb2 .tdb_crossmark { margin: 14px 0 4px; }
+.tdb2 .tdb_crossmark img { width: 150px; height: auto; max-width: 100%; }
+.tdb2 .tdb_share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tdb2 .tdb_share button { border: 1px solid @tdb-line2; background: #fff; color: @tdb-ink; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.tdb2 .tdb_share button:hover { border-color: @tdb-accent; }
+
+/* Back to top (inline-end; the WhatsApp button sits bottom-left) */
+.tdb2 .tdb-top { position: fixed; bottom: 22px; right: 22px; left: auto; z-index: 999; width: 46px; height: 46px; border-radius: 50%; border: 0; background: @tdb-primary; color: #fff; font-size: 20px; line-height: 46px; text-align: center; box-shadow: @tdb-sh-h; cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease, visibility .25s; }
+.tdb2 .tdb-top.is-on { opacity: 1; visibility: visible; transform: none; }
+.tdb2 .tdb-top:focus-visible { outline: 3px solid @tdb-accent; outline-offset: 2px; }
+@media (max-width: 768px) { .tdb2 .tdb-top { width: 42px; height: 42px; line-height: 42px; bottom: 15px; right: 15px; } }
+@media print { .tdb2 .tdb-top, .tdb2 .tdb-ticker, .tdb2 .tdb_share { display: none !important; } }
+
+/* Reveal on scroll (only when JS is on) */
+html.tdb-js body.tdb2 .tdb-reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+html.tdb-js body.tdb2 .tdb-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tdb2 .tdb-ticker__list { animation: none; white-space: normal; flex-wrap: wrap; gap: 8px 24px; }
+  .tdb2 .tdb-ticker__track { -webkit-mask-image: none; mask-image: none; }
+  html.tdb-js body.tdb2 .tdb-reveal { opacity: 1; transform: none; transition: none; }
+  .tdb2 .tdb-top, .tdb2 .tdb-indexpanel__list a { transition: none; }
+}
+
+/* ==========================================================================
+   2.2 (2026-11-28) — slideshow, policies hub, ISSN portal links.
+   ========================================================================== */
+.tdb2 .tdb-util__ids a { color: inherit; text-decoration: none; }
+.tdb2 .tdb-util__ids a:hover, .tdb2 .tdb-util__ids a:focus-visible { text-decoration: underline; color: #fff; }
+
+/* Slideshow */
+.tdb2 .tdb-slider { background: @tdb-deep; padding: 18px 0; }
+.tdb2 .tdb-slider__in { position: relative; }
+.tdb2 .tdb-slider__track { position: relative; border-radius: @tdb-r; overflow: hidden; background: #000; aspect-ratio: 21 / 8; touch-action: pan-y; }
+.tdb2 .tdb-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; display: grid; grid-template-rows: 100%; grid-template-columns: 100%; }
+.tdb2 .tdb-slide__media { min-height: 0; min-width: 0; overflow: hidden; }
+/* when the slideshow is on, the hero keeps its text and the cover lives in the slideshow (no duplicate cover) */
+.tdb2 .tdb-home.has-slider .tdb-hero__media { display: none; }
+.tdb2 .tdb-home.has-slider .tdb-hero__in { grid-template-columns: 1fr; }
+.tdb2 .tdb-slide.is-active { opacity: 1; visibility: visible; z-index: 1; }
+.tdb2 .tdb-slide__media, .tdb2 .tdb-slide__media img, .tdb2 .tdb-slide__media video, .tdb2 .tdb-slide__media iframe, .tdb2 .tdb-slide__play { grid-area: 1 / 1; width: 100%; height: 100%; border: 0; display: block; }
+.tdb2 .tdb-slide__media img, .tdb2 .tdb-slide__media video { object-fit: cover; }
+.tdb2 .tdb-slide--cover .tdb-slide__media { background: radial-gradient(circle at 30% 50%, lighten(@tdb-primary, 8%), @tdb-deep); display: flex; justify-content: flex-start; align-items: center; padding-inline-start: 6%; }
+.tdb2 .tdb-slide--cover .tdb-slide__media img { width: auto; height: 86%; object-fit: contain; border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.tdb2 .tdb-slide__play { padding: 0; background: #000; cursor: pointer; position: relative; }
+.tdb2 .tdb-slide__play::after { content: "▶"; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 30px; line-height: 74px; text-align: center; }
+.tdb2 .tdb-slide__text { grid-area: 1 / 1; align-self: end; z-index: 2; padding: 22px 26px; background: linear-gradient(0deg, rgba(20,12,6,.88), rgba(20,12,6,0)); color: #fff; pointer-events: none; }
+.tdb2 .tdb-slide--cover .tdb-slide__text { align-self: center; justify-self: end; max-width: 52%; background: none; text-align: start; }
+.tdb2 .tdb-slide__text * { pointer-events: auto; }
+.tdb2 .tdb-slide__text .tdb-kicker { color: @tdb-accent; margin: 0 0 4px; }
+.tdb2 .tdb-slide__text h2 { color: #fff; margin: 0 0 12px; font-size: 26px; line-height: 1.45; }
+.tdb2 .tdb-slide__text h2 a { color: inherit; text-decoration: none; }
+.tdb2 .tdb-slider__nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.tdb2 .tdb-slider__nav button { border: 0; background: rgba(255,255,255,.14); color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 22px; line-height: 40px; cursor: pointer; }
+.tdb2 .tdb-slider__nav button:hover, .tdb2 .tdb-slider__nav button:focus-visible { background: @tdb-accent; color: @tdb-ink; outline: none; }
+.tdb2 .tdb-slider__pause { font-size: 13px !important; }
+.tdb2 .tdb-slider__dots { display: flex; gap: 8px; }
+.tdb2 .tdb-slider__dots button { width: 11px !important; height: 11px !important; padding: 0; background: rgba(255,255,255,.35) !important; }
+.tdb2 .tdb-slider__dots button[aria-selected="true"] { background: @tdb-accent !important; width: 26px !important; border-radius: 6px; }
+body.tdb2[dir="rtl"] .tdb-slider__prev, body.tdb2[dir="rtl"] .tdb-slider__next { transform: scaleX(-1); }
+@media (max-width: 760px) {
+  .tdb2 .tdb-slider { padding: 10px 0; }
+  .tdb2 .tdb-slider__track { aspect-ratio: 4 / 3; }
+  .tdb2 .tdb-slide--cover .tdb-slide__media { justify-content: center; padding: 12px 0 70px; }
+  .tdb2 .tdb-slide--cover .tdb-slide__media img { height: 100%; }
+  .tdb2 .tdb-slide--cover .tdb-slide__text { align-self: end; justify-self: stretch; max-width: none; background: linear-gradient(0deg, rgba(20,12,6,.92), rgba(20,12,6,0)); }
+  .tdb2 .tdb-slide__text { padding: 14px 16px; }
+  .tdb2 .tdb-slide__text h2 { font-size: 18px; margin-bottom: 8px; }
+  .tdb2 .tdb-slide__text .tdb-btn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tdb2 .tdb-slide { transition: none; } }
+
+/* Policies hub */
+.tdb2 .tdb-phub { margin-top: 18px; }
+.tdb2 .tdb-phub__tools { position: sticky; top: 64px; z-index: 5; background: @tdb-paper; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid @tdb-line; }
+.tdb2 .tdb-phub__search { flex: 1 1 260px; margin: 0; }
+.tdb2 .tdb-phub__search input { width: 100%; padding: 10px 14px; border: 1px solid @tdb-line2; border-radius: 999px; font: inherit; background: #fff; }
+.tdb2 .tdb-phub__toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.tdb2 .tdb-phub__toc a { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid @tdb-line; text-decoration: none; color: @tdb-ink; font-size: 13px; }
+.tdb2 .tdb-phub__toc a:hover { border-color: @tdb-accent; }
+.tdb2 .tdb-phub__group { margin-top: 22px; scroll-margin-top: 140px; }
+.tdb2 .tdb-phub__group h3 { font-size: 18px; margin: 0 0 10px; color: @tdb-primary; }
+.tdb2 .tdb-phub__list { display: grid; gap: 8px; }
+.tdb2 .tdb-phub__item { background: #fff; border: 1px solid @tdb-line; border-radius: @tdb-r-sm; }
+.tdb2 .tdb-phub__item summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.tdb2 .tdb-phub__item summary::-webkit-details-marker { display: none; }
+.tdb2 .tdb-phub__item summary::after { content: "+"; color: @tdb-gold-d; font-size: 20px; line-height: 1; }
+.tdb2 .tdb-phub__item[open] summary::after { content: "−"; }
+.tdb2 .tdb-phub__item[open] summary { border-bottom: 1px solid @tdb-line; }
+.tdb2 .tdb-phub__body { padding: 12px 16px; overflow-wrap: anywhere; }
+.tdb2 .tdb-phub__body img, .tdb2 .tdb-phub__body iframe, .tdb2 .tdb-phub__body table { max-width: 100%; }
+.tdb2 .tdb-phub__open { margin: 10px 0 0; font-size: 13px; }
+
+/* Generic guard against horizontal overflow / dead white strips on small screens */
+@media (max-width: 760px) {
+  .tdb2 .page img, .tdb2 .page iframe, .tdb2 .page video, .tdb2 .page table { max-width: 100%; height: auto; }
+  .tdb2 .page table { display: block; overflow-x: auto; }
+  .tdb2 .page pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tdb2 .pkp_structure_main, .tdb2 .pkp_structure_content { min-width: 0; }
+}
+.tdb2 .tdb-metrics__note { margin: 10px 0 0; color: #d9c9ad; font-size: 12px; line-height: 1.7; max-width: 60ch; }

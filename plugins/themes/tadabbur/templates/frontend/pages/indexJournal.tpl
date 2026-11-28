@@ -5,8 +5,24 @@
  *}
 {include file="frontend/components/header.tpl" pageTitleTranslated=$currentJournal->getLocalizedName()}
 
-<div class="page_index_journal tdb-home">
+<div class="page_index_journal tdb-home{if $tdbSlides} has-slider{/if}">
 	{call_hook name="Templates::Index::journal"}
+
+	{if $tdbTicker && $announcements && $announcements|@count}
+		<div class="tdb-ticker" role="region" aria-label="{translate|escape key="plugins.themes.tadabbur.latestNews"}">
+			<div class="tdb-wrap tdb-ticker__in">
+				<span class="tdb-ticker__label">{translate key="plugins.themes.tadabbur.latestNews"}</span>
+				<div class="tdb-ticker__track"><ul class="tdb-ticker__list">
+					{foreach from=$announcements item=an name=tk}{if $smarty.foreach.tk.iteration <= 6}
+						<li><a href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="announcement" op="view" path=$an->id}">{if $an->datePosted}<time>{$an->datePosted->format($dateFormatShort)}</time> {/if}{$an->getLocalizedData('title')|escape}</a></li>
+					{/if}{/foreach}
+				</ul></div>
+				<a class="tdb-ticker__all" href="{url router=PKP\core\PKPApplication::ROUTE_PAGE page="announcement"}">{translate key="plugins.themes.tadabbur.all"}</a>
+			</div>
+		</div>
+	{/if}
+
+	{if $tdbSlides}{include file=$tdbTheme->getTemplateResource('tdb/slideshow.tpl')}{/if}
 
 	<section class="tdb-hero" aria-labelledby="tdbHeroTitle">
 		<div class="tdb-wrap tdb-hero__in">
@@ -25,9 +41,10 @@
 				{if $tdbStats}
 					<dl class="tdb-metrics">
 						{foreach from=$tdbStats item=s}
-							<div><dt>{$s.label|escape}</dt><dd>{$s.value|escape}</dd></div>
+							<div><dt>{$s.label|escape}</dt><dd data-count="{$s.value|escape}">{$s.value|escape}</dd></div>
 						{/foreach}
 					</dl>
+					{if $tdbStatsNote}<p class="tdb-metrics__note">{translate key="plugins.themes.tadabbur.statsMethod"}</p>{/if}
 				{/if}
 			</div>
 			<div class="tdb-hero__media">
@@ -55,12 +72,31 @@
 		{if $tdbFounded}<div class="tdb-fact"><span>{translate key="plugins.themes.tadabbur.since"}</span><b>{$tdbFounded|escape}</b></div>{/if}
 	</section>
 
+	{if $tdbIndexing || $tdbIndexBadge}
+		<section class="tdb-wrap tdb-indexpanel tdb-reveal" aria-labelledby="tdbIndexTitle">
+			<div class="tdb-indexpanel__head">
+				<p class="tdb-kicker">{translate key="plugins.themes.tadabbur.visibility"}</p>
+				<h2 id="tdbIndexTitle">{translate key="plugins.themes.tadabbur.indexingTitle"}</h2>
+			</div>
+			{if $tdbIndexBadge}
+				<div class="tdb-indexpanel__badge"><b>{$tdbIndexBadge|escape}</b>{if $tdbIndexNote}<span>{$tdbIndexNote|escape}</span>{/if}</div>
+			{/if}
+			{if $tdbIndexing}
+				<ul class="tdb-indexpanel__list">
+					{foreach from=$tdbIndexing item=ix}
+						<li>{if $ix.url}<a href="{$ix.url|escape}" rel="noopener" target="_blank">{else}<span>{/if}{if $ix.logo}<img src="{$ix.logo|escape}" alt="" loading="lazy">{/if}<span class="tdb-indexpanel__name">{$ix.name|escape}</span>{if $ix.url}</a>{else}</span>{/if}</li>
+					{/foreach}
+				</ul>
+			{/if}
+		</section>
+	{/if}
+
 	{if $highlights && $highlights->count()}
 		<div class="tdb-wrap">{include file="frontend/components/highlights.tpl" highlights=$highlights}</div>
 	{/if}
 
 	{if $issue}
-		<section class="tdb-wrap tdb-section current_issue" aria-labelledby="homepageIssueTitle">
+		<section class="tdb-wrap tdb-section current_issue tdb-reveal" aria-labelledby="homepageIssueTitle">
 			<a id="homepageIssue"></a>
 			<header class="tdb-section__head">
 				<div><p class="tdb-kicker">{translate key="journal.currentIssue"}</p><h2 id="homepageIssueTitle">{$issue->getIssueIdentification()|escape}</h2></div>
@@ -70,7 +106,7 @@
 		</section>
 	{/if}
 
-	<section class="tdb-band" aria-labelledby="tdbPoliciesTitle">
+	<section class="tdb-band tdb-reveal" aria-labelledby="tdbPoliciesTitle">
 		<div class="tdb-wrap tdb-section">
 			<header class="tdb-section__head"><div><p class="tdb-kicker">{translate key="plugins.themes.tadabbur.standards"}</p><h2 id="tdbPoliciesTitle">{translate key="plugins.themes.tadabbur.policiesTitle"}</h2></div></header>
 			<ul class="tdb-policies">
@@ -82,17 +118,11 @@
 	</section>
 
 	{if $numAnnouncementsHomepage && $announcements && $announcements|@count}
-		<div class="tdb-wrap tdb-section tdb-news">
+		<div class="tdb-wrap tdb-section tdb-news tdb-reveal">
 			{include file="frontend/objects/announcements_list.tpl" numAnnouncements=$numAnnouncementsHomepage}
 		</div>
 	{/if}
 
-	{if $tdbIndexing}
-		<section class="tdb-wrap tdb-section tdb-indexing" aria-labelledby="tdbIndexTitle">
-			<header class="tdb-section__head"><div><p class="tdb-kicker">{translate key="plugins.themes.tadabbur.visibility"}</p><h2 id="tdbIndexTitle">{translate key="plugins.themes.tadabbur.indexedIn"}</h2></div></header>
-			<ul>{foreach from=$tdbIndexing item=ix}<li>{if $ix.url}<a href="{$ix.url|escape}" rel="noopener" target="_blank">{$ix.name|escape}</a>{else}<span>{$ix.name|escape}</span>{/if}</li>{/foreach}</ul>
-		</section>
-	{/if}
 
 	{if $additionalHomeContent}<div class="tdb-wrap tdb-section additional_content">{$additionalHomeContent}</div>{/if}
 </div>

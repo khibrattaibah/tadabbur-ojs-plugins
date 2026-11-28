@@ -53,7 +53,7 @@
 					<li><a href="{url page="issue" op="current"}">{translate key="journal.currentIssue"}</a></li>
 					<li><a href="{url page="issue" op="archive"}">{translate key="navigation.archives"}</a></li>
 					<li><a href="{url page="search"}">{translate key="common.search"}</a></li>
-					<li><a href="{url page="gateway" op="plugin" path="WebFeedGatewayPlugin"|cat:"/atom"}">RSS / Atom</a></li>
+					<li><a href="{url page="gateway" op="plugin" path="WebFeedGatewayPlugin"|to_array:"atom"}">RSS / Atom</a></li>
 				</ul>
 			</nav>
 			<section>
@@ -77,6 +77,8 @@
 		</div></div>
 	</div>
 </div><!-- pkp_structure_footer_wrapper -->
+
+{if $tdbWhatsapp}<a href="https://api.whatsapp.com/send?phone={$tdbWhatsapp|escape:"url"}" class="fab-whatsapp tdb-wa" target="_blank" rel="noopener" aria-label="WhatsApp"></a>{/if}
 
 </div><!-- pkp_structure_page -->
 

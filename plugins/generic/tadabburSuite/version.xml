@@ -7,8 +7,8 @@
 <version>
 	<application>tadabburSuite</application>
 	<type>plugins.generic</type>
-	<release>1.5.0.0</release>
-	<date>2026-11-10</date>
+	<release>1.5.1.0</release>
+	<date>2026-11-26</date>
 	<lazy-load>1</lazy-load>
 	<class>TadabburSuitePlugin</class>
 </version>

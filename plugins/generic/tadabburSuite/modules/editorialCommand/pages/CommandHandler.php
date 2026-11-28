@@ -37,6 +37,17 @@ class CommandHandler extends Handler
     private const S_INP = 'border:1px solid #9aa5b1;border-radius:4px;padding:4px 6px;font-size:13px;background:#fff;color:#222;min-height:30px;max-width:100%;';
     private const PARTY = ['editor' => '#b02a2a', 'reviewer' => '#6b4fa0', 'author' => '#a86a00', 'production' => '#33658a'];
 
+    /** 1.5.1: actions column stays visible (sticky) on wide tables; on phones each row becomes a card. */
+    private const RESPONSIVE_CSS = '<style>'
+        . '.tdb-ec th.tdb-ec-act,.tdb-ec td.tdb-ec-act{position:sticky;inset-inline-end:0;background:#fff;box-shadow:-6px 0 8px -6px rgba(0,0,0,.18);z-index:1}'
+        . '.tdb-ec th.tdb-ec-act{background:#f1f3f5}'
+        . '@media (max-width:760px){.tdb-ec,.tdb-ec tbody,.tdb-ec tr,.tdb-ec td{display:block!important;width:auto!important}'
+        . '.tdb-ec thead{display:none}.tdb-ec tr{border:1px solid #d5dbe1;border-radius:8px;margin:0 0 10px;padding:6px 10px}'
+        . '.tdb-ec td{border:0!important;border-bottom:1px dashed #e3e6ea!important;padding:6px 0!important;min-width:0!important;white-space:normal!important}'
+        . '.tdb-ec td:last-child{border-bottom:0!important}.tdb-ec td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-size:11px;color:#6b7280;font-weight:700;margin-bottom:2px}'
+        . '.tdb-ec td.tdb-ec-act{position:static;box-shadow:none}.tdb-ec-wrap{overflow:visible!important}}'
+        . '</style>';
+
     public function __construct(private EditorialCommandPlugin $plugin) { parent::__construct(); }
 
     public function authorize($request, &$args, $roleAssignments)
@@ -65,6 +76,11 @@ class CommandHandler extends Handler
     private function noWrite(): void
     {
         if ($this->plugin->readOnly()) { http_response_code(403); echo self::e($this->t('readOnlyMode')); exit; }
+    }
+    /** 1.5.1 (OJT obs. 1): reminders obey the same assignment filter as the board — a Section Editor may only act on submissions assigned to them. */
+    private function assertAssigned($request, int $submissionId): void
+    {
+        if (!$this->plugin->visible($request, [['id' => $submissionId]])) { http_response_code(403); echo self::e($this->t('forbidden')); exit; }
     }
     private function csrf($request): string { return '<input type="hidden" name="csrfToken" value="' . self::e($request->getSession()->token()) . '">'; }
     private function cid($request): int { return (int) $request->getContext()->getId(); }
@@ -150,20 +166,20 @@ class CommandHandler extends Handler
         // ---- الجدول
         if (!$rows) $h .= '<p>' . $this->t('none') . '</p>';
         else {
-            $h .= '<div style="overflow-x:auto"><table style="' . self::S_TBL . '"><thead><tr><th style="' . self::S_TH . '">#</th><th style="' . self::S_TH . '">' . $this->t('col.title') . '</th><th style="' . self::S_TH . '">' . $this->t('col.stage') . '</th>'
-                . '<th style="' . self::S_TH . '">' . $this->t('col.waiting') . '</th><th style="' . self::S_TH . '">' . $this->t('col.wait') . '</th><th style="' . self::S_TH . '">' . $this->t('col.total') . '</th><th style="' . self::S_TH . '">' . $this->t('col.editors') . '</th><th style="' . self::S_TH . '">' . $this->t('col.reviews') . '</th><th style="' . self::S_TH . '"></th></tr></thead><tbody>';
+            $h .= self::RESPONSIVE_CSS . '<div class="tdb-ec-wrap" style="overflow-x:auto"><table class="tdb-ec" style="' . self::S_TBL . '"><thead><tr><th style="' . self::S_TH . '">#</th><th style="' . self::S_TH . '">' . $this->t('col.title') . '</th><th style="' . self::S_TH . '">' . $this->t('col.stage') . '</th>'
+                . '<th style="' . self::S_TH . '">' . $this->t('col.waiting') . '</th><th style="' . self::S_TH . '">' . $this->t('col.wait') . '</th><th style="' . self::S_TH . '">' . $this->t('col.total') . '</th><th style="' . self::S_TH . '">' . $this->t('col.editors') . '</th><th style="' . self::S_TH . '">' . $this->t('col.reviews') . '</th><th class="tdb-ec-act" style="' . self::S_TH . '"></th></tr></thead><tbody>';
             foreach ($rows as $r) {
                 $col = self::PARTY[$r['party']] ?? '#555';
                 $rev = $r['stage'] === 3 ? $this->t('revSummary', $r['rev']) : '—';
                 $act = '<a style="' . self::S_BTN . '" href="' . self::e($this->wf($request, $r['id'])) . '">' . $this->t('open') . '</a>';
                 if (!$this->plugin->readOnly() && $r['party'] === 'author') $act .= '<a style="' . self::S_BTN . '" href="' . self::e($this->url($request, 'remind', ['submissionId' => $r['id'], 'to' => 'author'])) . '">✉ ' . $this->t('remindAuthor') . '</a>';
                 if (!$this->plugin->readOnly() && $r['party'] === 'editor' && $r['editorIds']) $act .= '<a style="' . self::S_BTN . '" href="' . self::e($this->url($request, 'remind', ['submissionId' => $r['id'], 'to' => 'editor'])) . '">✉ ' . $this->t('remindEditor') . '</a>';
-                $h .= '<tr style="' . ($r['overdue'] ? 'background:#fff6f6' : '') . '"><td style="' . self::S_TD . '">' . $r['id'] . '</td><td style="' . self::S_TD . 'min-width:220px"><b>' . self::e(mb_strimwidth($r['title'], 0, 110, '…')) . '</b><div style="font-size:11px;color:#777">' . self::e($r['section']) . '</div></td>'
-                    . '<td style="' . self::S_TD . 'white-space:nowrap">' . $this->t('stage.' . $r['stageKey']) . '<div style="font-size:11px;color:#777">' . $this->t('since', ['d' => $r['stageSince']]) . '</div></td>'
-                    . '<td style="' . self::S_TD . '"><span style="display:inline-block;padding:1px 8px;border-radius:10px;background:' . $col . ';color:#fff;font-size:12px;font-weight:700;white-space:nowrap">' . $this->t('party.' . $r['party']) . '</span><div style="font-size:12px;margin-top:3px">' . $this->t('wait.' . $r['waiting']) . ($r['detail'] !== '' ? ' (' . self::e($r['detail']) . ')' : '') . '</div></td>'
-                    . '<td style="' . self::S_TD . 'white-space:nowrap;font-weight:700;color:' . ($r['overdue'] ? '#b02a2a' : '#1f2933') . '">' . ($r['overdue'] ? '⚠ ' : '') . $this->t('daysN', ['n' => $r['waitDays']]) . '</td>'
-                    . '<td style="' . self::S_TD . 'white-space:nowrap">' . $this->t('daysN', ['n' => $r['daysTotal']]) . '</td><td style="' . self::S_TD . '">' . self::e(implode('، ', $r['editors']) ?: '—') . '</td>'
-                    . '<td style="' . self::S_TD . 'font-size:12px">' . $rev . '</td><td style="' . self::S_TD . 'white-space:nowrap">' . $act . '</td></tr>';
+                $h .= '<tr style="' . ($r['overdue'] ? 'background:#fff6f6' : '') . '"><td data-label="' . self::e('#') . '" style="' . self::S_TD . '">' . $r['id'] . '</td><td data-label="' . self::e($this->t('col.title')) . '" style="' . self::S_TD . 'min-width:220px"><b>' . self::e(mb_strimwidth($r['title'], 0, 110, '…')) . '</b><div style="font-size:11px;color:#777">' . self::e($r['section']) . '</div></td>'
+                    . '<td data-label="' . self::e($this->t('col.stage')) . '" style="' . self::S_TD . 'white-space:nowrap">' . $this->t('stage.' . $r['stageKey']) . '<div style="font-size:11px;color:#777">' . $this->t('since', ['d' => $r['stageSince']]) . '</div></td>'
+                    . '<td data-label="' . self::e($this->t('col.waiting')) . '" style="' . self::S_TD . '"><span style="display:inline-block;padding:1px 8px;border-radius:10px;background:' . $col . ';color:#fff;font-size:12px;font-weight:700;white-space:nowrap">' . $this->t('party.' . $r['party']) . '</span><div style="font-size:12px;margin-top:3px">' . $this->t('wait.' . $r['waiting']) . ($r['detail'] !== '' ? ' (' . self::e($r['detail']) . ')' : '') . '</div></td>'
+                    . '<td data-label="' . self::e($this->t('col.wait')) . '" style="' . self::S_TD . 'white-space:nowrap;font-weight:700;color:' . ($r['overdue'] ? '#b02a2a' : '#1f2933') . '">' . ($r['overdue'] ? '⚠ ' : '') . $this->t('daysN', ['n' => $r['waitDays']]) . '</td>'
+                    . '<td data-label="' . self::e($this->t('col.total')) . '" style="' . self::S_TD . 'white-space:nowrap">' . $this->t('daysN', ['n' => $r['daysTotal']]) . '</td><td data-label="' . self::e($this->t('col.editors')) . '" style="' . self::S_TD . '">' . self::e(implode('، ', $r['editors']) ?: '—') . '</td>'
+                    . '<td data-label="' . self::e($this->t('col.reviews')) . '" style="' . self::S_TD . 'font-size:12px">' . $rev . '</td><td class="tdb-ec-act" data-label="' . self::e('') . '" style="' . self::S_TD . 'white-space:nowrap">' . $act . '</td></tr>';
             }
             $h .= '</tbody></table></div>';
         }
@@ -238,6 +254,7 @@ class CommandHandler extends Handler
         $to = $request->getUserVar('to') === 'editor' ? 'editor' : 'author';
         $sub = Repo::submission()->get((int) $request->getUserVar('submissionId'));
         if (!$sub || (int) $sub->getData('contextId') !== $this->cid($request)) { http_response_code(404); exit; }
+        $this->assertAssigned($request, (int) $sub->getId());
         $rcpt = $this->recipients($request, $sub, $to);
         $pub = $sub->getCurrentPublication();
         $row = null; foreach ($this->plugin->board($this->cid($request)) as $r) if ($r['id'] === (int) $sub->getId()) $row = $r;
@@ -263,6 +280,7 @@ class CommandHandler extends Handler
         $to = $request->getUserVar('to') === 'editor' ? 'editor' : 'author';
         $sub = Repo::submission()->get((int) $request->getUserVar('submissionId'));
         if (!$sub || (int) $sub->getData('contextId') !== $this->cid($request)) { http_response_code(404); exit; }
+        $this->assertAssigned($request, (int) $sub->getId());
         $context = $request->getContext(); $n = 0;
         $html = '<div dir="auto" style="font-family:Tahoma,Arial,sans-serif;line-height:1.7">' . nl2br(self::e(trim((string) $request->getUserVar('body')))) . '</div>';
         foreach ($this->recipients($request, $sub, $to) as [$email, $name]) {

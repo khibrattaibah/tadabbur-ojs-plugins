@@ -110,7 +110,7 @@ msgid "plugins.themes.tadabbur.readAbstract"
 msgstr "Abstract & details"
 
 msgid "plugins.themes.tadabbur.stArticles"
-msgstr "published articles"
+msgstr "peer-reviewed articles published"
 
 msgid "plugins.themes.tadabbur.stIssues"
 msgstr "issues"
@@ -120,3 +120,60 @@ msgstr "acceptance rate"
 
 msgid "plugins.themes.tadabbur.stDecision"
 msgstr "days to first decision (median)"
+
+msgid "plugins.themes.tadabbur.crossmark"
+msgstr "Check for updates via Crossmark"
+
+msgid "plugins.themes.tadabbur.share"
+msgstr "Share"
+
+msgid "plugins.themes.tadabbur.copyLink"
+msgstr "Copy article link"
+
+msgid "plugins.themes.tadabbur.latestNews"
+msgstr "Latest news"
+
+msgid "plugins.themes.tadabbur.all"
+msgstr "All"
+
+msgid "plugins.themes.tadabbur.indexingTitle"
+msgstr "Classification & Indexing"
+
+msgid "plugins.themes.tadabbur.backToTop"
+msgstr "Back to top"
+
+msgid "plugins.themes.tadabbur.policySearch"
+msgstr "Search policies…"
+
+msgid "plugins.themes.tadabbur.policyGroups"
+msgstr "Policy groups"
+
+msgid "plugins.themes.tadabbur.policyOpen"
+msgstr "Open this policy as a page"
+
+msgid "plugins.themes.tadabbur.policyNone"
+msgstr "No matching policy."
+
+msgid "plugins.themes.tadabbur.slideshow"
+msgstr "Slideshow"
+
+msgid "plugins.themes.tadabbur.playVideo"
+msgstr "Play video"
+
+msgid "plugins.themes.tadabbur.more"
+msgstr "Read more"
+
+msgid "plugins.themes.tadabbur.prev"
+msgstr "Previous"
+
+msgid "plugins.themes.tadabbur.next"
+msgstr "Next"
+
+msgid "plugins.themes.tadabbur.pause"
+msgstr "Pause autoplay"
+
+msgid "plugins.themes.tadabbur.play"
+msgstr "Start autoplay"
+
+msgid "plugins.themes.tadabbur.statsMethod"
+msgstr "Method: submissions to peer-reviewed sections in the last 3 years; acceptance = final accept decisions out of all final decisions; first decision = first accept, revisions or decline, counted from submission."

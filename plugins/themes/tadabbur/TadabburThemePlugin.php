@@ -70,8 +70,25 @@ class TadabburThemePlugin extends ThemePlugin
         $this->addOption('foundedYear', 'FieldText', ['label' => 'سنة التأسيس']);
         $this->addOption('policyLinks', 'FieldTextarea', ['label' => 'روابط السياسات (سطر لكل رابط: المفتاح|الرابط)',
             'description' => 'المفاتيح: aims, board, review, ethics, openaccess, guidelines, apc, archiving, privacy. الرابط الفارغ يُحوَّل لصفحات OJS المناسبة.']);
-        $this->addOption('indexing', 'FieldTextarea', ['label' => 'قواعد البيانات والفهارس (سطر لكل جهة: الاسم|الرابط)',
-            'description' => 'لا تُدرج إلا جهة مفهرسة فعلًا، فالادعاء غير الصحيح يضر بتقييم المجلة.']);
+        $this->addOption('indexing', 'FieldTextarea', ['label' => 'قواعد البيانات والفهارس (سطر لكل جهة: الاسم|الرابط|رابط الشعار)',
+            'description' => 'تظهر في «مستطيل التصنيف والفهرسة» في الواجهة وفي التذييل. رابط الشعار اختياري (صورة مرفوعة على الموقع). لا تُدرج إلا جهة مفهرسة فعلًا، فالادعاء غير الصحيح يضر بتقييم المجلة. مثال: DOAJ|https://doaj.org/toc/1658-9718']);
+        $this->addOption('indexingBadge', 'FieldText', ['label' => 'شارة التصنيف المعتمد (تظهر بارزة في مستطيل الفهرسة)', 'isMultilingual' => true,
+            'description' => 'مثال: معامل أرسيف Arcif · الفئة Q2 · 2025. اتركه فارغًا لإخفائه.']);
+        $this->addOption('indexingNote', 'FieldText', ['label' => 'سطر توضيحي تحت الشارة', 'isMultilingual' => true,
+            'description' => 'مثال: حاصلة على معايير اعتماد معامل التأثير والاستشهاد العربي (أرسيف) للفئة Q2 لعام 2025.']);
+        $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => false,
+            'description' => 'فعّله بعد اعتماد المجلة في خدمة Crossmark لدى Crossref وإيداع بيانات Crossmark مع كل DOI، وإلا ظهر للقارئ أن البحث غير مشارك.']);
+        $this->addOption('editorialStats', 'FieldOptions', ['label' => 'مؤشرات التحرير في الواجهة', 'options' => [['value' => true, 'label' => 'إظهار «نسبة القبول» و«أيام القرار الأول» (بالتعريف الموثّق في docs/ar/METRICS.md) مع سطر المنهجية']], 'default' => false,
+            'description' => 'معطّل افتراضيًا حتى تعتمد هيئة التحرير التعريف وتراجع الأرقام.']);
+        $this->addOption('slideshow', 'FieldOptions', ['label' => 'عرض الشرائح (سلايد شو)', 'options' => [['value' => true, 'label' => 'عرض الشرائح في الصفحة الرئيسة: العدد الحالي + الإعلانات ذات الصور + الشرائح المضافة يدويًا']], 'default' => true]);
+        $this->addOption('slides', 'FieldTextarea', ['label' => 'شرائح إضافية (سطر لكل شريحة: رابط الصورة أو الفيديو|العنوان|الرابط|وصف قصير)',
+            'description' => 'الصورة: رابط ملف مرفوع على الموقع. الفيديو: رابط YouTube أو ملف mp4. مثال: /public/journals/1/slide-conf.jpg|مؤتمر تدبر 2026|/tadabburmag/announcement/view/40|التسجيل مفتوح']);
+        $this->addOption('policyHubPath', 'FieldText', ['label' => 'مسار صفحة «السياسات» الجامعة', 'default' => 'policies',
+            'description' => 'أنشئ صفحة ثابتة (Static Page) بهذا المسار، وسيعرض القالب تحتها كل السياسات مجمّعة مع بحث فوري. ثم استبدل القائمة المنسدلة للسياسات برابط واحد إليها.']);
+        $this->addOption('policyHub', 'FieldTextarea', ['label' => 'محتوى صفحة السياسات (سطر لكل صفحة ثابتة، وسطر يبدأ بـ # لعنوان مجموعة)',
+            'description' => 'مثال: «# النشر والوصول المفتوح | Publishing & Open Access» ثم سطر لكل مسار: openaccess. يمكن إضافة عنوان بديل أو رابط: about/privacy|بيان الخصوصية|Privacy Statement. اتركه فارغًا لعرض كل الصفحات الثابتة.']);
+        $this->addOption('newsTicker', 'FieldOptions', ['label' => 'شريط الأخبار', 'options' => [['value' => true, 'label' => 'شريط متحرك بآخر الإعلانات أعلى الصفحة الرئيسة']], 'default' => true]);
+        $this->addOption('whatsapp', 'FieldText', ['label' => 'زر واتساب العائم (رقم دولي بدون +)', 'description' => 'مثال: 966503072333. اتركه فارغًا لإخفاء الزر.']);
         $this->addOption('bilingualAbstract', 'FieldOptions', ['label' => 'صفحة البحث', 'options' => [['value' => true, 'label' => 'عرض العنوان والملخص والكلمات المفتاحية باللغة الأخرى']], 'default' => true]);
         $this->addOption('backendBranding', 'FieldOptions', ['label' => 'لوحة التحكم', 'options' => [['value' => true, 'label' => 'تطبيق ألوان الهوية وخطها على لوحة التحكم']], 'default' => true]);
 
@@ -121,9 +138,9 @@ class TadabburThemePlugin extends ThemePlugin
     {
         $out = [];
         foreach (preg_split('/\r\n|\r|\n/', (string) $this->getOption($name)) as $line) {
-            $parts = array_map('trim', explode('|', $line, 2));
+            $parts = array_map('trim', explode('|', $line, 3));
             if ($parts[0] === '') continue;
-            $out[] = ['key' => $parts[0], 'url' => $parts[1] ?? ''];
+            $out[] = ['key' => $parts[0], 'url' => $parts[1] ?? '', 'logo' => $parts[2] ?? ''];
         }
         return $out;
     }
@@ -164,56 +181,198 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbReviewType' => $this->localized('reviewType'),
             'tdbApc' => $this->localized('apc'),
             'tdbFounded' => (string) $this->getOption('foundedYear'),
-            'tdbIndexing' => array_map(fn ($l) => ['name' => $l['key'], 'url' => $l['url']], $this->lines('indexing')),
+            'tdbIndexing' => array_map(fn ($l) => ['name' => $l['key'], 'url' => self::safeUrl($l['url']), 'logo' => self::safeUrl($l['logo'])], $this->lines('indexing')),
+            'tdbIndexBadge' => $this->localized('indexingBadge'),
+            'tdbIndexNote' => $this->localized('indexingNote'),
+            'tdbTicker' => (bool) $this->getOption('newsTicker'),
+            'tdbStatsNote' => (bool) $this->getOption('editorialStats'),
+            'tdbIssnPortal' => 'https://portal.issn.org/resource/ISSN/',
             'tdbPolicies' => $this->policyLinks($request),
             'tdbLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-tadabbur.png',
             'tdbPublisherLogo' => $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-khibrat.png',
             'tdbIssnOnline' => $context ? (string) $context->getData('onlineIssn') : '',
             'tdbIssnPrint' => $context ? (string) $context->getData('printIssn') : '',
+            'tdbWhatsapp' => preg_replace('/\D+/', '', (string) $this->getOption('whatsapp')),
             'tdbLicenseUrl' => $context ? (string) $context->getData('licenseUrl') : '',
         ]);
         if ($context) {
             $tm->assign('tdbLocales', Locale::getFormattedDisplayNames($context->getSupportedLocales(), Locale::getLocales(), \PKP\i18n\LocaleMetadata::LANGUAGE_LOCALE_ONLY));
             $this->jsonLd($tm, $request, $context);
-            if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
+            $this->crossmarkHead($tm, $request);
+            if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) {
+                $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
+                if ($this->getOption('slideshow')) $tm->assign('tdbSlides', $this->slides($tm, $request));
+            }
+            $this->policyHub($tm, $request, $context, (string) ($args[1] ?? ''));
         }
         return false;
     }
 
-    /** مؤشرات حيّة للصفحة الرئيسة (تُحسب من بيانات OJS وتُخزَّن ساعة) */
+    /** شرائح الصفحة الرئيسة: اليدوية أولًا، ثم العدد الحالي، ثم الإعلانات ذات الصور (حتى 8) */
+    private function slides($tm, $request): array
+    {
+        $out = [];
+        foreach ($this->lines('slides') as $l) {
+            $parts = array_map('trim', explode('|', $l['key'] . '|' . $l['url'] . '|' . $l['logo']));
+            [$media, $title, $link, $caption] = array_pad($parts, 4, '');
+            $media = self::safeUrl($media);
+            if ($media === '') continue;
+            $out[] = ['media' => $media, 'title' => $title, 'link' => self::safeUrl($link), 'caption' => $caption] + self::mediaKind($media);
+        }
+        try {
+            $issue = $tm->getTemplateVars('issue');
+            if ($issue && ($cover = (string) $issue->getLocalizedCoverImageUrl()) !== '') {
+                $out[] = ['media' => $cover, 'kind' => 'image', 'cover' => true, 'title' => (string) $issue->getIssueIdentification(),
+                    'caption' => __('journal.currentIssue'), 'link' => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'issue', 'view', [$issue->getBestIssueId()])];
+            }
+            foreach ($tm->getTemplateVars('announcements') ?? [] as $an) {
+                $img = (string) ($an->imageUrl ?? '');
+                if ($img === '' || empty($an->image)) continue;
+                $out[] = ['media' => $img, 'kind' => 'image', 'title' => (string) $an->getLocalizedData('title'), 'caption' => __('announcement.announcements'),
+                    'link' => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'announcement', 'view', [$an->id])];
+            }
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] slides: ' . $e->getMessage());
+        }
+        return array_slice($out, 0, 8);
+    }
+
+    /** نوع الوسيط: صورة، أو YouTube (بمعرّفه)، أو ملف فيديو */
+    public static function mediaKind(string $u): array
+    {
+        if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $u, $m)) return ['kind' => 'youtube', 'yt' => $m[1]];
+        if (preg_match('~\.(mp4|webm)(\?.*)?$~i', $u)) return ['kind' => 'video'];
+        return ['kind' => 'image'];
+    }
+
+    /**
+     * صفحة «السياسات» الجامعة: عند عرض الصفحة الثابتة ذات المسار المحدد، تُلحق بها السياسات مجمّعة
+     * (العنوان والنص من جدول static_pages نفسه)، فيُستبدل بالقائمة المنسدلة الطويلة رابط واحد.
+     */
+    private function policyHub($tm, $request, $context, string $template): void
+    {
+        $path = trim((string) $this->getOption('policyHubPath')) ?: 'policies';
+        if (!str_contains($template, 'staticPages') || $request->getRequestedPage() !== $path) return;
+        try {
+            $cid = (int) $context->getId(); $loc = Locale::getLocale();
+            $rows = DB::table('static_pages as p')->join('static_page_settings as s', 's.static_page_id', '=', 'p.static_page_id')
+                ->where('p.context_id', $cid)->whereIn('s.setting_name', ['title', 'content'])
+                ->select('p.path', 's.locale', 's.setting_name', 's.setting_value')->get();
+            $pages = [];
+            foreach ($rows as $r) $pages[$r->path][$r->setting_name][$r->locale] = (string) $r->setting_value;
+            $pick = function (array $v) use ($loc) { foreach ([$loc, 'ar', 'en'] as $k) if (trim(strip_tags($v[$k] ?? '')) !== '') return $v[$k]; foreach ($v as $x) if (trim(strip_tags($x)) !== '') return $x; return ''; };
+            $u = fn ($p) => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, $p);
+            $groups = []; $g = null;
+            $cfg = preg_split('/\r\n|\r|\n/', (string) $this->getOption('policyHub'));
+            if (!array_filter($cfg, fn ($l) => trim($l) !== '')) $cfg = array_merge(['#'], array_keys(array_diff_key($pages, [$path => 1])));
+            foreach ($cfg as $line) {
+                $line = trim($line);
+                if ($line === '') continue;
+                if ($line[0] === '#') { $t = array_map('trim', explode('|', ltrim($line, '# '), 2)); $groups[] = ['title' => ($loc === 'en' && !empty($t[1])) ? $t[1] : ($t[0] ?? ''), 'items' => []]; continue; }
+                if (!$groups) $groups[] = ['title' => '', 'items' => []];
+                $f = array_map('trim', explode('|', $line, 3));
+                $key = trim($f[0], '/');
+                $label = ($loc === 'en' && !empty($f[2])) ? $f[2] : ($f[1] ?? '');
+                if (isset($pages[$key])) {
+                    $groups[count($groups) - 1]['items'][] = ['id' => 'p-' . preg_replace('/[^A-Za-z0-9_-]/', '', $key), 'title' => $label ?: strip_tags($pick($pages[$key]['title'] ?? [])) ?: $key,
+                        'content' => $pick($pages[$key]['content'] ?? []), 'url' => $u($key)];
+                } else {
+                    $href = preg_match('~^https?://~', $key) ? $key : $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, ...array_pad(explode('/', $key, 2), 2, null));
+                    $groups[count($groups) - 1]['items'][] = ['id' => 'p-' . substr(md5($key), 0, 8), 'title' => $label ?: $key, 'content' => '', 'url' => $href];
+                }
+            }
+            $groups = array_values(array_filter($groups, fn ($x) => $x['items']));
+            if (!$groups) return;
+            $tm->assign('tdbPolicyGroups', $groups);
+            $tm->assign('content', (string) $tm->getTemplateVars('content') . $tm->fetch($this->getTemplateResource('tdb/policy_hub.tpl')));
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] policy hub: ' . $e->getMessage());
+        }
+    }
+
+    /** يقبل روابط http(s) والمسارات النسبية فقط (يمنع javascript: وما شابهه) */
+    public static function safeUrl(string $u): string
+    {
+        $u = trim($u);
+        return ($u === '' || preg_match('~^(https?://|/)~i', $u)) ? $u : '';
+    }
+
+    /**
+     * Crossmark (Crossref): الوسم dc.identifier بصيغة doi: والسكربت الرسمي، في صفحة البحث فقط وعند وجود DOI.
+     * المرجع: https://www.crossref.org/documentation/crossmark/crossmark-button/
+     */
+    private function crossmarkHead($tm, $request): void
+    {
+        if (!$this->getOption('crossmark') || $request->getRequestedPage() !== 'article') return;
+        $publication = $tm->getTemplateVars('publication');
+        $doi = $publication ? (string) $publication->getDoi() : '';
+        if ($doi === '') return;
+        $tm->addHeader('tdbDcIdentifier', '<meta name="dc.identifier" content="doi:' . htmlspecialchars($doi, ENT_QUOTES) . '">', ['contexts' => 'frontend']);
+        $tm->addJavaScript('tdbCrossmark', 'https://crossmark-cdn.crossref.org/widget/v2.0/widget.js', ['contexts' => 'frontend', 'inline' => false]);
+    }
+
+    /**
+     * مؤشرات الصفحة الرئيسة (تُحسب من بيانات OJS وتُخزَّن ساعة).
+     * التعريفات (2.2.0، بعد مراجعة 28 نوفمبر):
+     *  - «بحث محكّم منشور»: بحوث منشورة (status=3) نسختها الحالية في قسم محكَّم (sections.meta_reviewed=1).
+     *  - «نسبة القبول»: من البحوث المقدَّمة في آخر 3 سنوات في الأقسام المحكّمة والتي صدر فيها قرار نهائي:
+     *      مقبول = Decision::ACCEPT فقط (لا يُحسب SKIP_EXTERNAL_REVIEW)، مرفوض = DECLINE أو INITIAL_DECLINE
+     *      ما لم يُلغَ بـ REVERT_DECLINE / REVERT_INITIAL_DECLINE لاحقًا.
+     *  - «أيام حتى القرار الأول (الوسيط)»: من تاريخ التقديم إلى أول قرار تحريري جوهري
+     *      (ACCEPT, PENDING_REVISIONS, RESUBMIT, DECLINE, INITIAL_DECLINE)؛ لا يُحسب الإرسال للتحكيم ولا التوصيات.
+     *  - المؤشران الأخيران لا يظهران إلا إذا فعّل المدير الخيار editorialStats، ومعهما سطر المنهجية.
+     */
     private function homeStats(int $cid): array
     {
-        $key = 'homeStats_' . $cid;
+        $key = 'homeStats2_' . $cid;
         $cached = json_decode((string) $this->getSetting($cid, $key), true);
         if (is_array($cached) && ($cached['t'] ?? 0) > time() - 3600) $s = $cached['s'];
         else {
-            $s = [];
-            try {
-                $s['articles'] = DB::table('submissions')->where('context_id', $cid)->where('status', 3)->count();
-                $s['issues'] = DB::table('issues')->where('journal_id', $cid)->where('published', 1)->count();
-                $since = date('Y-m-d', strtotime('-3 years'));
-                $dec = DB::table('edit_decisions as d')->join('submissions as s', 's.submission_id', '=', 'd.submission_id')->where('s.context_id', $cid)->where('d.date_decided', '>=', $since)
-                    ->select('d.submission_id', 'd.decision', 'd.date_decided', 's.date_submitted')->orderBy('d.date_decided')->get();
-                $acc = []; $rej = []; $first = [];
-                foreach ($dec as $d) {
-                    $sid = (int) $d->submission_id;
-                    if (in_array((int) $d->decision, [2, 17], true)) $acc[$sid] = 1;
-                    if (in_array((int) $d->decision, [6, 8], true)) $rej[$sid] = 1;
-                    if (!isset($first[$sid]) && $d->date_submitted) $first[$sid] = max(0, (int) round((strtotime((string) $d->date_decided) - strtotime((string) $d->date_submitted)) / 86400));
-                }
-                $done = count($acc) + count(array_diff_key($rej, $acc));
-                $s['acceptance'] = $done >= 5 ? (int) round(100 * count($acc) / $done) : null;
-                sort($first);
-                $s['decision'] = count($first) >= 5 ? $first[intdiv(count($first), 2)] : null;
-            } catch (\Throwable $e) { error_log('[tadabbur theme] stats: ' . $e->getMessage()); }
+            $s = self::computeStats($cid);
             $this->updateSetting($cid, $key, json_encode(['t' => time(), 's' => $s]), 'string');
         }
         $out = [];
         if (!empty($s['articles'])) $out[] = ['value' => (string) $s['articles'], 'label' => __('plugins.themes.tadabbur.stArticles')];
         if (!empty($s['issues'])) $out[] = ['value' => (string) $s['issues'], 'label' => __('plugins.themes.tadabbur.stIssues')];
-        if (isset($s['acceptance']) && $s['acceptance'] !== null) $out[] = ['value' => $s['acceptance'] . '%', 'label' => __('plugins.themes.tadabbur.stAcceptance')];
-        if (isset($s['decision']) && $s['decision'] !== null) $out[] = ['value' => (string) $s['decision'], 'label' => __('plugins.themes.tadabbur.stDecision')];
+        if ($this->getOption('editorialStats')) {
+            if (isset($s['acceptance']) && $s['acceptance'] !== null) $out[] = ['value' => $s['acceptance'] . '%', 'label' => __('plugins.themes.tadabbur.stAcceptance')];
+            if (isset($s['decision']) && $s['decision'] !== null) $out[] = ['value' => (string) $s['decision'], 'label' => __('plugins.themes.tadabbur.stDecision')];
+        }
         return $out;
+    }
+
+    /** @return array{articles:?int,issues:?int,acceptance:?int,decision:?int,n:int} */
+    public static function computeStats(int $cid): array
+    {
+        $D = \PKP\decision\Decision::class;
+        $s = ['articles' => null, 'issues' => null, 'acceptance' => null, 'decision' => null, 'n' => 0];
+        try {
+            $reviewed = fn ($q) => $q->join('publications as p', 'p.publication_id', '=', 's.current_publication_id')
+                ->join('sections as sec', 'sec.section_id', '=', 'p.section_id')->where('sec.meta_reviewed', 1);
+            $s['articles'] = $reviewed(DB::table('submissions as s'))->where('s.context_id', $cid)->where('s.status', 3)->count();
+            $s['issues'] = DB::table('issues')->where('journal_id', $cid)->where('published', 1)->count();
+            $since = date('Y-m-d', strtotime('-3 years'));
+            $rows = $reviewed(DB::table('edit_decisions as d')->join('submissions as s', 's.submission_id', '=', 'd.submission_id'))
+                ->where('s.context_id', $cid)->where('s.date_submitted', '>=', $since)
+                ->select('d.submission_id', 'd.decision', 'd.date_decided', 's.date_submitted')->orderBy('d.date_decided')->get();
+            $final = []; $first = [];
+            $substantive = [$D::ACCEPT, $D::PENDING_REVISIONS, $D::RESUBMIT, $D::DECLINE, $D::INITIAL_DECLINE];
+            foreach ($rows as $r) {
+                $sid = (int) $r->submission_id; $dec = (int) $r->decision;
+                if ($dec === $D::ACCEPT) $final[$sid] = 'acc';
+                elseif (in_array($dec, [$D::DECLINE, $D::INITIAL_DECLINE], true)) $final[$sid] = 'rej';
+                elseif (in_array($dec, [$D::REVERT_DECLINE, $D::REVERT_INITIAL_DECLINE], true) && ($final[$sid] ?? '') === 'rej') unset($final[$sid]);
+                if (!isset($first[$sid]) && in_array($dec, $substantive, true) && $r->date_submitted) {
+                    $first[$sid] = max(0, (int) round((strtotime((string) $r->date_decided) - strtotime((string) $r->date_submitted)) / 86400));
+                }
+            }
+            $acc = count(array_filter($final, fn ($v) => $v === 'acc'));
+            $s['n'] = count($final);
+            $s['acceptance'] = $s['n'] >= 10 ? (int) round(100 * $acc / $s['n']) : null;
+            $f = array_values($first); sort($f); $n = count($f);
+            $s['decision'] = $n >= 10 ? (int) round($n % 2 ? $f[intdiv($n, 2)] : ($f[$n / 2 - 1] + $f[$n / 2]) / 2) : null;
+        } catch (\Throwable $e) { error_log('[tadabbur theme] stats: ' . $e->getMessage()); }
+        return $s;
     }
 
     private function jsonLd($tm, $request, $context): void
@@ -298,6 +457,8 @@ class TadabburThemePlugin extends ThemePlugin
             'tdbAccepted' => $accepted,
             'tdbPublished' => $publication->getData('datePublished'),
             'tdbDoi' => $publication->getDoi(),
+            'tdbCrossmark' => (bool) $this->getOption('crossmark') && (string) $publication->getDoi() !== '',
+            'tdbShareTitle' => strip_tags((string) $publication->getLocalizedFullTitle()),
         ]);
         $output .= $smarty->fetch($this->getTemplateResource('tdb/article_history.tpl'));
         return false;
@@ -306,6 +467,17 @@ class TadabburThemePlugin extends ThemePlugin
     // ------------------------------------------------------------------ لوحة التحكم
     public function onBackendPage(string $hookName, array $args = []): bool
     {
+        // 2.1: طبقة تجاوب للوحة التحكم على الجوال والجهاز اللوحي (مستقلة عن خيار الألوان)
+        try {
+            $request = Application::get()->getRequest();
+            $tm = TemplateManager::getManager($request);
+            $base = $request->getBaseUrl() . '/' . $this->getPluginPath();
+            $ver = '?v=' . substr(md5((string) @filemtime(__DIR__ . '/styles/backend-responsive.css') . (string) @filemtime(__DIR__ . '/js/backend.js')), 0, 8);
+            $tm->addStyleSheet('tdbBackendResponsive', $base . '/styles/backend-responsive.css' . $ver, ['contexts' => 'backend', 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]);
+            $tm->addJavaScript('tdbBackendJs', $base . '/js/backend.js' . $ver, ['contexts' => 'backend', 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]);
+        } catch (\Throwable $e) {
+            error_log('[tadabburTheme] backend responsive: ' . $e->getMessage());
+        }
         if (!$this->getOption('backendBranding')) return false;
         try {
             $request = Application::get()->getRequest();

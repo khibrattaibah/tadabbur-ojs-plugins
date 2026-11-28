@@ -32,9 +32,13 @@ final class Access
         $cid = (int) $c->getId();
         if ($u->hasRole([Role::ROLE_ID_SITE_ADMIN], PKPApplication::SITE_CONTEXT_ID) || $u->hasRole([Role::ROLE_ID_MANAGER], $cid)) return null;
         if (!$u->hasRole([Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT], $cid)) return [];
+        // 1.5.1 (مراجعة 28 نوفمبر): الإسنادات التحريرية فقط. جدول stage_assignments يضم المؤلف أيضًا،
+        // فبدون هذا القيد يرى محرر القسم المؤلفُ بحثَه وحالة تحكيمه (تعارض مصالح).
         return array_map('intval', DB::table('stage_assignments as sa')
             ->join('submissions as s', 's.submission_id', '=', 'sa.submission_id')
+            ->join('user_groups as ug', 'ug.user_group_id', '=', 'sa.user_group_id')
             ->where('s.context_id', $cid)->where('sa.user_id', (int) $u->getId())
+            ->whereIn('ug.role_id', [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT])
             ->distinct()->pluck('sa.submission_id')->all());
     }
 

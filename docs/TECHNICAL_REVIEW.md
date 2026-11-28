@@ -21,7 +21,7 @@ Licence: GPL-3.0-or-later (see `LICENSE`, `AUTHORS.md`, `THIRD_PARTY_NOTICES.md`
 
 | Item | Requirement | Tested |
 |---|---|---|
-| OJS | 3.5.0.x | **3.5.0.6** (local test instance). Not tested on other 3.5.0 builds; please confirm the production build. |
+| OJS | 3.5.0.x | **3.5.0.6** (local) and **3.5.0.3** (OJT staging, MariaDB 10.11, 2026-11-12). |
 | PHP | ≥ 8.2 | 8.3.6 |
 | Database | Any OJS-supported driver; only Laravel Schema Builder / Query Builder is used (no raw vendor-specific SQL in migrations) | **PostgreSQL 16 only**. MySQL/MariaDB **not yet tested** — we ask to run the first install on your staging MySQL/MariaDB. |
 | PHP extensions | zip, dom, mbstring, intl, gd, curl, xml, json | all present in test |
@@ -106,9 +106,9 @@ No database tables. Theme options are stored by OJS in `plugin_settings` (standa
 **Install the suite**
 
 1. Settings → Website → Plugins → *Upload A New Plugin* → `tadabburSuite-1.5.0.zip`; *or* extract to `plugins/generic/tadabburSuite/` (owner = web-server user, directories 755, files 644).
-   If installed by extraction, run `php lib/pkp/tools/installPluginVersion.php plugins/generic/tadabburSuite/version.xml` so OJS registers the version and runs `install.xml`.
-2. Enable *Tadabbur Tools Suite* in Installed Plugins → Generic.
-3. Open *Tadabbur Tools → Suite Settings → Readiness check*; it must show the migration ledger as **Verified**. If not, use the "Run migration" button (idempotent) and check the error shown.
+   If installed by extraction, run `php lib/pkp/tools/installPluginVersion.php plugins/generic/tadabburSuite/version.xml`. This registers the version and calls the plugin's `updateSchema()`, which runs the same `SuiteMigration` through `getInstallMigration()`. The tool does not read `install.xml` itself, but the result is the same.
+2. Check that *Tadabbur Tools Suite* is enabled in Installed Plugins → Generic. On a journal that had version 1.1 or 1.2 installed before, it is **already enabled right after upload**, because `plugin_settings` still holds `enabled=1`. This is expected. Enabling the suite loads no module. Modules are enabled one by one later, from Tadabbur Tools → Suite Settings.
+3. Open *Tadabbur Tools → Suite Settings → Readiness check*; it must show the migration ledger as **Verified**. If not, use the "Run migration" button and check the error shown. Since 1.5.1 it re-runs only pending or failed module steps, and steps that already succeeded with an unchanged migration file are skipped. After an interrupted run the lock is treated as stale only after **15 minutes**. Until then the button reports `locked`. Migration errors are recorded in `tdb_migrations` and never thrown to OJS.
 4. Optionally enable *Editorial Command Center* and save.
 
 **Install the theme**
@@ -118,7 +118,7 @@ No database tables. Theme options are stored by OJS in `plugin_settings` (standa
 
 **Upgrade** — upload the newer archive through the same *Upload A New Plugin* dialog; OJS runs `upgrade.xml`. Settings and data are preserved.
 
-**Rollback** — disable the plugin; then remove the folder `plugins/generic/tadabburSuite/`. Data is kept. For a full rollback restore the pre-install snapshot (the only schema object added is `tdb_migrations`).
+**Rollback** — disable the plugin, then remove the folder `plugins/generic/tadabburSuite/`. Data is kept. Note that the `versions` row for this release stays current, so installing an **older** suite version afterwards will be refused by OJS as a downgrade. For a full rollback, restore the pre-install snapshot. The only schema object added is `tdb_migrations`.
 
 **Writable paths** — `files_dir/tadabburSuite/` (created on demand) and OJS `cache/` (theme writes `cache/tdb-backend-c<contextId>-<hash>.css`, one file per journal, written atomically).
 
