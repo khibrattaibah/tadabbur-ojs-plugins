@@ -37,7 +37,7 @@ Nothing in this repository can be tested end-to-end without OJS. Say clearly wha
 
 ## Current state (keep this section short and current)
 
-- **Open PR:** khibrattaibah/tadabbur-ojs-plugins#1 adds tadabburSuite 1.5.1 and Tadabbur Theme 2.2.0 for OJT's second staging round. It is not merged and not on production.
+- **`main` (2026-11-28):** tadabburSuite 1.5.1 and Tadabbur Theme 2.2.0 were merged from khibrattaibah/tadabbur-ojs-plugins#1. The archives are in `release/2026-11-28/`. They are waiting for OJT's second staging round and are **not on production**.
 - **Production blockers found on 2026-11-28** (`docs/ar/PRODUCTION_AUDIT_2026-11-28.md`), all to be fixed by OJT:
   - an infinite redirect on `/en/` for cookie-less clients;
   - article pages with a 19–43s TTFB;
