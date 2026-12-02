@@ -76,8 +76,8 @@ class TadabburThemePlugin extends ThemePlugin
             'description' => 'مثال: معامل أرسيف Arcif · الفئة Q2 · 2025. اتركه فارغًا لإخفائه.']);
         $this->addOption('indexingNote', 'FieldText', ['label' => 'سطر توضيحي تحت الشارة', 'isMultilingual' => true,
             'description' => 'مثال: حاصلة على معايير اعتماد معامل التأثير والاستشهاد العربي (أرسيف) للفئة Q2 لعام 2025.']);
-        $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => false,
-            'description' => 'فعّله بعد اعتماد المجلة في خدمة Crossmark لدى Crossref وإيداع بيانات Crossmark مع كل DOI، وإلا ظهر للقارئ أن البحث غير مشارك.']);
+        $this->addOption('crossmark', 'FieldOptions', ['label' => 'Crossmark', 'options' => [['value' => true, 'label' => 'إظهار زر Crossmark في صفحة كل بحث له DOI']], 'default' => true,
+            'description' => 'المجلة مشتركة في Crossmark عبر OJT، والزر لا يظهر مع هذا القالب إلا بهذا الخيار (جولة OJT الثانية، 2 ديسمبر 2026).']);
         $this->addOption('editorialStats', 'FieldOptions', ['label' => 'مؤشرات التحرير في الواجهة', 'options' => [['value' => true, 'label' => 'إظهار «نسبة القبول» و«أيام القرار الأول» (بالتعريف الموثّق في docs/ar/METRICS.md) مع سطر المنهجية']], 'default' => false,
             'description' => 'معطّل افتراضيًا حتى تعتمد هيئة التحرير التعريف وتراجع الأرقام.']);
         $this->addOption('slideshow', 'FieldOptions', ['label' => 'عرض الشرائح (سلايد شو)', 'options' => [['value' => true, 'label' => 'عرض الشرائح في الصفحة الرئيسة: العدد الحالي + الإعلانات ذات الصور + الشرائح المضافة يدويًا']], 'default' => true]);
@@ -199,6 +199,7 @@ class TadabburThemePlugin extends ThemePlugin
             $tm->assign('tdbLocales', Locale::getFormattedDisplayNames($context->getSupportedLocales(), Locale::getLocales(), \PKP\i18n\LocaleMetadata::LANGUAGE_LOCALE_ONLY));
             $this->jsonLd($tm, $request, $context);
             $this->crossmarkHead($tm, $request);
+            $this->seoHead($tm, $request, $context);
             if (in_array($request->getRequestedPage(), [null, '', 'index'], true)) {
                 $tm->assign('tdbStats', $this->homeStats((int) $context->getId()));
                 if ($this->getOption('slideshow')) $tm->assign('tdbSlides', $this->slides($tm, $request));
@@ -246,20 +247,31 @@ class TadabburThemePlugin extends ThemePlugin
     }
 
     /**
-     * صفحة «السياسات» الجامعة: عند عرض الصفحة الثابتة ذات المسار المحدد، تُلحق بها السياسات مجمّعة
-     * (العنوان والنص من جدول static_pages نفسه)، فيُستبدل بالقائمة المنسدلة الطويلة رابط واحد.
+     * صفحة «السياسات» الجامعة: عند عرض الصفحة (ثابتة أو مخصصة) ذات المسار المحدد، تُلحق بها السياسات مجمّعة.
+     * النص يُقرأ من الصفحات المخصصة في قوائم التنقل (navigation_menu_items، النوع NMI_TYPE_CUSTOM) ومن static_pages؛
+     * كل سياسة تبقى على رابطها الأصلي.
      */
     private function policyHub($tm, $request, $context, string $template): void
     {
         $path = trim((string) $this->getOption('policyHubPath')) ?: 'policies';
-        if (!str_contains($template, 'staticPages') || $request->getRequestedPage() !== $path) return;
+        // الصفحة الجامعة نفسها قد تكون «صفحة ثابتة» (Static Pages) أو «صفحة مخصصة» من قوائم التنقل؛ كلتاهما تُسند title وcontent
+        if ((!str_contains($template, 'staticPages') && !str_contains($template, 'navigationMenuItemViewContent')) || $request->getRequestedPage() !== $path) return;
         try {
             $cid = (int) $context->getId(); $loc = Locale::getLocale();
-            $rows = DB::table('static_pages as p')->join('static_page_settings as s', 's.static_page_id', '=', 'p.static_page_id')
-                ->where('p.context_id', $cid)->whereIn('s.setting_name', ['title', 'content'])
-                ->select('p.path', 's.locale', 's.setting_name', 's.setting_value')->get();
             $pages = [];
-            foreach ($rows as $r) $pages[$r->path][$r->setting_name][$r->locale] = (string) $r->setting_value;
+            // 1) الصفحات المخصصة في قوائم التنقل (NMI_TYPE_CUSTOM) — وهي أغلب سياسات المجلة (29 من 30 في جولة OJT الثانية)
+            $nmi = DB::table('navigation_menu_items as i')->join('navigation_menu_item_settings as s', 's.navigation_menu_item_id', '=', 'i.navigation_menu_item_id')
+                ->where('i.context_id', $cid)->where('i.type', 'NMI_TYPE_CUSTOM')->whereNotNull('i.path')->where('i.path', '!=', '')
+                ->whereIn('s.setting_name', ['title', 'content'])->select('i.path', 's.locale', 's.setting_name', 's.setting_value')->get();
+            foreach ($nmi as $r) $pages[(string) $r->path][$r->setting_name][$r->locale] = (string) $r->setting_value;
+            // 2) صفحات إضافة Static Pages إن كانت مفعّلة (جدولها قد لا يوجد)
+            try {
+                $rows = DB::table('static_pages as p')->join('static_page_settings as s', 's.static_page_id', '=', 'p.static_page_id')
+                    ->where('p.context_id', $cid)->whereIn('s.setting_name', ['title', 'content'])
+                    ->select('p.path', 's.locale', 's.setting_name', 's.setting_value')->get();
+                foreach ($rows as $r) $pages[(string) $r->path][$r->setting_name][$r->locale] ??= (string) $r->setting_value;
+            } catch (\Throwable $e) {
+            }
             $pick = function (array $v) use ($loc) { foreach ([$loc, 'ar', 'en'] as $k) if (trim(strip_tags($v[$k] ?? '')) !== '') return $v[$k]; foreach ($v as $x) if (trim(strip_tags($x)) !== '') return $x; return ''; };
             $u = fn ($p) => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, $p);
             $groups = []; $g = null;
@@ -309,6 +321,81 @@ class TadabburThemePlugin extends ThemePlugin
         if ($doi === '') return;
         $tm->addHeader('tdbDcIdentifier', '<meta name="dc.identifier" content="doi:' . htmlspecialchars($doi, ENT_QUOTES) . '">', ['contexts' => 'frontend']);
         $tm->addJavaScript('tdbCrossmark', 'https://crossmark-cdn.crossref.org/widget/v2.0/widget.js', ['contexts' => 'frontend', 'inline' => false]);
+    }
+
+    /**
+     * وسوم SEO الناقصة في OJS 3.5 (تحقق 2 ديسمبر على الإنتاج): canonical ذاتي، ووصف لكل بحث/عدد/إعلان،
+     * وOpen Graph وTwitter. لا يكرر ما يكتبه OJS نفسه: hreflang (لكل الصفحات) ووصف الرئيسة (searchDescription).
+     * لا يُكتب canonical لصفحات البحث الداخلي أو ذات المعاملات أو عرض الملفات (galley)، ولا لصفحات الدخول والحساب.
+     */
+    private function seoHead($tm, $request, $context): void
+    {
+        $page = (string) $request->getRequestedPage(); $op = (string) $request->getRequestedOp();
+        $args = $request->getRequestedArgs();
+        $isHome = in_array($page, ['', 'index'], true);
+        $publication = $tm->getTemplateVars('publication'); $article = $tm->getTemplateVars('article');
+        $issue = $tm->getTemplateVars('issue'); $announcement = $tm->getTemplateVars('announcement');
+        $isArticle = $page === 'article' && $op === 'view' && $publication && $article && count($args) === 1;
+        $isIssue = $page === 'issue' && $op === 'view' && $issue && count($args) <= 1;
+        $isAnn = $page === 'announcement' && $op === 'view' && $announcement;
+        $isPage = $isHome || $isArticle || $isIssue || $isAnn || ($page === 'issue' && $op === 'archive')
+            || ($page === 'about' && in_array($op, ['', 'index', 'submissions', 'editorialMasthead', 'contact', 'privacy'], true))
+            || ($page === 'announcement' && in_array($op, ['', 'index'], true))
+            || (!in_array($page, ['search', 'login', 'user', 'notification', 'gateway', 'oai', 'api', 'payment', 'submission', 'dashboard', 'management', 'workflow', 'reviewer', 'author', 'stats', 'sitemap', 'catalog'], true) && $op === 'index' && !$args);
+        if (!$isPage || $request->getQueryString() !== '') return;
+
+        $e = fn ($v) => htmlspecialchars(trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8')))), ENT_QUOTES, 'UTF-8');
+        $cut = function (string $t, int $n = 200): string {
+            $t = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($t, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+            if (mb_strlen($t) <= $n) return $t;
+            $t = mb_substr($t, 0, $n); $sp = mb_strrpos($t, ' ');
+            return rtrim($sp > $n * 0.6 ? mb_substr($t, 0, $sp) : $t, " ،,.;:-") . '…';
+        };
+        $url = $request->getRequestUrl();
+        $site = (string) $context->getLocalizedName();
+        $loc = Locale::getLocale();
+        $title = ''; $desc = ''; $img = ''; $type = 'website'; $extra = [];
+        try {
+            if ($isArticle) {
+                $type = 'article';
+                $title = strip_tags((string) $publication->getLocalizedFullTitle());
+                $abs = (string) ($publication->getLocalizedData('abstract') ?: (array_values(array_filter((array) $publication->getData('abstract')))[0] ?? ''));
+                $desc = $cut($abs);
+                $img = (string) $publication->getLocalizedCoverImageUrl((int) $context->getId());
+                if (!$img && $issue) $img = (string) $issue->getLocalizedCoverImageUrl();
+                if ($d = $publication->getData('datePublished')) $extra[] = '<meta property="article:published_time" content="' . $e(date('Y-m-d', strtotime((string) $d))) . '">';
+            } elseif ($isIssue) {
+                $title = (string) $issue->getIssueIdentification();
+                $desc = $cut((string) $issue->getLocalizedDescription()) ?: $cut($title . ' — ' . $site);
+                $img = (string) $issue->getLocalizedCoverImageUrl();
+            } elseif ($isAnn) {
+                $title = (string) $announcement->getLocalizedData('title');
+                $desc = $cut((string) ($announcement->getLocalizedData('descriptionShort') ?: $announcement->getLocalizedData('description')));
+            } else {
+                $title = (string) ($tm->getTemplateVars('pageTitleTranslated') ?: $tm->getTemplateVars('title') ?: $site);
+                $desc = $cut((string) ($context->getLocalizedData('searchDescription') ?: $context->getLocalizedData('description')));
+            }
+        } catch (\Throwable $e2) {
+            error_log('[tadabburTheme] seo: ' . $e2->getMessage());
+        }
+        if (!$img) {
+            $thumb = $context->getLocalizedData('journalThumbnail');
+            $img = $thumb && !empty($thumb['uploadName']) ? $request->getBaseUrl() . '/' . (new \APP\file\PublicFileManager())->getContextFilesPath((int) $context->getId()) . '/' . $thumb['uploadName'] : $request->getBaseUrl() . '/' . $this->getPluginPath() . '/images/logo-tadabbur.png';
+        }
+        if ($img && !preg_match('~^https?://~', $img)) $img = $request->getBaseUrl() . '/' . ltrim($img, '/');
+        $h = ['<link rel="canonical" href="' . $e($url) . '">'];
+        if ($desc !== '' && !$isHome) $h[] = '<meta name="description" content="' . $e($desc) . '">';
+        $og = ['og:type' => $type, 'og:site_name' => $site, 'og:title' => $title ?: $site, 'og:url' => $url,
+            'og:locale' => str_starts_with($loc, 'ar') ? 'ar_AR' : (str_starts_with($loc, 'en') ? 'en_US' : $loc)];
+        if ($desc !== '') $og['og:description'] = $desc;
+        if ($img) $og['og:image'] = $img;
+        foreach ($og as $k => $v) $h[] = '<meta property="' . $k . '" content="' . $e($v) . '">';
+        $h = array_merge($h, $extra);
+        $h[] = '<meta name="twitter:card" content="' . ($img ? 'summary_large_image' : 'summary') . '">';
+        $h[] = '<meta name="twitter:title" content="' . $e($title ?: $site) . '">';
+        if ($desc !== '') $h[] = '<meta name="twitter:description" content="' . $e($desc) . '">';
+        if ($img) $h[] = '<meta name="twitter:image" content="' . $e($img) . '">';
+        $tm->addHeader('tdbSeo', implode("\n", $h), ['contexts' => 'frontend']);
     }
 
     /**

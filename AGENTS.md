@@ -37,15 +37,15 @@ Nothing in this repository can be tested end-to-end without OJS. Say clearly wha
 
 ## Current state (keep this section short and current)
 
-- **`main` (2026-11-28):** tadabburSuite 1.5.1 and Tadabbur Theme 2.2.0 were merged from khibrattaibah/tadabbur-ojs-plugins#1. The archives are in `release/2026-11-28/`. They are waiting for OJT's second staging round and are **not on production**.
-- **Production blockers found on 2026-11-28** (`docs/ar/PRODUCTION_AUDIT_2026-11-28.md`), all to be fixed by OJT:
-  - an infinite redirect on `/en/` for cookie-less clients;
-  - article pages with a 19–43s TTFB;
-  - unverified PDF downloads;
-  - `robots.txt` problems.
+- **`main`:** tadabburSuite 1.5.1 passed OJT staging round 2 (2026-12-02). Theme 2.2.0 passed with two issues, both fixed in **theme 2.3.0** (`release/2026-12-02/`), which awaits round 3. Neither is on production yet.
+- **Production on 2026-12-02** (read-only check):
+  - fixed by OJT: the `/en/` redirect loop (pkp/pkp-lib#12375), `robots.txt`, and the malformed cookie;
+  - article TTFB is now 1.1–1.4s;
+  - still open: sitemap caching (12.6s), the extra `PHPSESSID` cookie, and 42 failed jobs.
+- **SEO plan:** `docs/seo/TADABBUR_SEO_PLAN.md` and `docs/seo/SEO_TASKS.csv`. The audit tool is `tools/seo/seo_readonly_audit.py` (GET only, low volume).
 - **Still needs a test on OJS:**
-  - migration failure injection;
-  - an isolation test across two journals, required before stage 2 or write mode;
-  - Smarty templates and hooks of theme 2.x;
+  - the theme 2.3 SEO head tags;
+  - the slideshow;
+  - an isolation test across two journals (before stage 2 or write mode);
   - old vs. new indicator values on the staging database.
 - **Review and analysis tasks** are listed in the coordination issue.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.0 — 2026-12-02
+Fixes from the second OJT staging round of 2026-12-02, plus the missing SEO tags verified on production the same day.
+- **Backend "Menu" button on phones** (OJT issue 1). `js/backend.js` is loaded in `<head>`, where `document.body` is still `null`, so the script stopped. It now reads `body` only if it exists, and the front-end script has the same guard. Tested on the staging dashboard at 390px with the script run before `<body>` exists: the old file throws OJT's exact error, while the new one shows the button and opens the menu.
+- **Policies hub reads custom pages** (OJT issue 2). 29 of the journal's 30 policies are Navigation Menu custom pages (`navigation_menu_items`, type `NMI_TYPE_CUSTOM`). Their title and text are now embedded, as well as Static Pages. The hub page itself can be either a Static Page or a custom page, and every policy keeps its original URL.
+- **Crossmark is on by default.** OJT confirmed that its module shows no button with this theme, and that the theme's button opens a correct pop-up. Journals that already saved the option keep their saved value.
+- **SEO tags** that OJS 3.5 does not write, verified missing on production on 2026-12-02:
+  - a self-referencing `canonical` on public content pages (home, article abstract, issue, archive, about pages, announcements, custom and static pages). It is never written on search, login, account or galley pages, nor on URLs with a query string;
+  - `meta description` for articles (from the abstract, at most about 200 characters), issues and announcements. The home page keeps OJS's own `searchDescription`;
+  - Open Graph and Twitter card tags, with the article cover, then the issue cover, then the journal thumbnail as the image;
+  - `hreflang` is **not** repeated, because OJS already writes `ar`, `en` and `x-default` on every page.
+
 ## 2.2.0 — 2026-11-28
 - **Slideshow** on the home page (option `slideshow`, on by default).
   - Slides, in order: manual slides (`slides`: `image-or-video|title|link|caption`), then the current issue cover, then announcements that have an image. At most 8.

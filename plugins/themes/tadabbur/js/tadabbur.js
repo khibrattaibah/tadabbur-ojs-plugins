@@ -15,7 +15,7 @@
 	if (h) { var f = function () { h.classList.toggle('is-scrolled', window.scrollY > 8); }; f(); window.addEventListener('scroll', f, { passive: true }); }
 	var html = document.documentElement, reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	html.classList.add('tdb-js');
-	var rtl = (document.body.getAttribute('dir') || html.getAttribute('dir') || '') === 'rtl';
+	var rtl = ((document.body && document.body.getAttribute('dir')) || html.getAttribute('dir') || '') === 'rtl';
 
 	// Native share (mobile) — shown only where the Web Share API exists
 	var ns = document.querySelector('.tdb_share__native');
@@ -29,7 +29,7 @@
 	top.type = 'button'; top.className = 'tdb-top'; top.innerHTML = '&uarr;';
 	top.setAttribute('aria-label', rtl ? 'العودة إلى الأعلى' : 'Back to top');
 	top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
-	if (document.body.classList.contains('tdb2')) document.body.appendChild(top);
+	if (document.body && document.body.classList.contains('tdb2')) document.body.appendChild(top);
 	var onScroll = function () { top.classList.toggle('is-on', window.scrollY > 600); };
 	onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 

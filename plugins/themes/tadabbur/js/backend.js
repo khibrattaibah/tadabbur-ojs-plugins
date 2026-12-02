@@ -1,7 +1,8 @@
 /*! Copyright (c) 2026 Moustafa Mahmoud & Khibrat Taibah for Research and Studies — GPL-3.0-or-later */
 /* Backend menu toggle on small screens. The button lives outside the Vue app (#app) so re-renders cannot remove it. */
 (function () {
-	var html = document.documentElement, rtl = (html.getAttribute('dir') || document.body.getAttribute('dir') || '').toLowerCase() === 'rtl' || /^ar/.test(html.lang || '');
+	// The script is loaded in <head>, where document.body is still null (OJT round 2): read body only if it exists.
+	var html = document.documentElement, rtl = (html.getAttribute('dir') || (document.body && document.body.getAttribute('dir')) || '').toLowerCase() === 'rtl' || /^ar/.test(html.lang || '');
 	html.classList.add('tdb-be-js');
 	function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
 	ready(function () {
