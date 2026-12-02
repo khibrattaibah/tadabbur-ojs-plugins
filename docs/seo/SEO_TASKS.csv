@@ -1,0 +1,21 @@
+ID,Priority,Task,Owner,Due,Acceptance,Status
+SEO-01,P0,Fix /en redirect loop for cookie-less clients,OJT,done 2026-12-02,200 without cookie on article/PDF/sitemap,done (OJT)
+SEO-02,P0,Remove Recommend Similar Articles slowdown on production,OJT + editor decision,week 1,article TTFB p95 <= 2s over 10 runs; no 504,measured 1.1-1.4s on 2026-12-02; confirm cause
+SEO-03,P0,robots.txt: allow CSS/JS; correct sitemap paths,OJT,done 2026-12-02,no /plugins or /lib block; sitemaps resolve,done (OJT)
+SEO-04,P0,Cache sitemap and generated CSS,OJT,week 1,sitemap < 2s; CSS cacheable,pending (OJT)
+SEO-05,P0,Investigate extra PHPSESSID cookie,OJT,week 2,only OJSSID on public pages,pending (OJT)
+SEO-06,P0,GSC URL Inspection: AR article; EN article; PDF; sitemaps; request indexing of key EN pages,editorial office,week 1,URL is on Google; PDF fetchable,to do
+SEO-07,P0,Resubmit ar/en sitemaps in GSC after caching,editorial office,week 1,no errors; ~472 discovered each,to do
+SEO-08,P0,Clean odd custom pages in sitemap (.tadabburmag.sag53 404; announcement%2Fview%2F5; Selling),editor,week 1,no 404 in sitemap,to do
+SEO-09,P0,Decide on public page /temlateacc (acceptance-letter template),editor,week 1,documented decision,to do
+SEO-10,P0,Fix home searchDescription (AR typo; EN prefix),editor,week 1,clean 150-160 char description per locale,to do
+SEO-11,P0,Install theme 2.3 (canonical; descriptions; OG/Twitter; JSON-LD; Crossmark),OJT,after staging round 3,release tests pass,staging round 3
+SEO-12,P0,Rebuild OJS search index (35 failed index jobs),OJT,week 2,internal search finds recent articles,to do
+SEO-13,P1,Audit 30 articles (tools/seo) + GSC inspection of a sample,SEO + editorial,month 1,no missing citation_*; DOI resolves; PDF 200,to do
+SEO-14,P1,English title/abstract/keywords for every Arabic article (approved translation),editorial,ongoing,100% of 2026 articles; then backlist,to do
+SEO-15,P1,ORCID for authors; ROR for institutions,editorial,ongoing,>=90% of 2026 authors,to do
+SEO-16,P1,Uniform first page in PDFs (title; authors; journal; vol/issue/year; pages; DOI),production,from next issue,all new PDFs,to do
+SEO-17,P1,Crossref reference deposit,OJT + editorial,month 2,references visible in Crossref,to do
+SEO-18,P2,4-6 editorial topic hub pages with links to published articles,editorial,month 2-3,pages live; linked from home,to do
+SEO-19,P2,Keep DOAJ/ROAD/OpenAlex/MIAR/ARCIF records current and linking to site,editorial,quarterly,records verified,to do
+SEO-20,P2,Weekly GSC report (coverage; CWV; performance) + monthly review,SEO,ongoing,report filed,to do
