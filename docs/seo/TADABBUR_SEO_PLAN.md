@@ -85,8 +85,8 @@
 
 | الصفحة | العنوان (Title) | الوصف (Description)، نحو 150–160 حرفًا |
 |---|---|---|
-| الرئيسة (ar) | مجلة تدبر \| مجلة علمية محكّمة في تدبر القرآن الكريم | مجلة تدبر مجلة علمية محكّمة تصدر عن مكتب خبرات طيبة للبحوث والدراسات بالمدينة المنورة، تنشر بحوثًا أصيلة في تدبر القرآن الكريم وعلومه، بوصول مفتوح. |
-| Home (en) | Tadabbur Journal \| Peer-Reviewed Journal of Qur'anic Contemplation | Tadabbur Journal is a peer-reviewed, open-access journal published by Khibrat Taibah in Madinah, publishing original research on Qur'anic contemplation (tadabbur) and Qur'anic studies. |
+| الرئيسة (ar) | مجلة تدبر \| مجلة علمية محكّمة في تدبر القرآن الكريم | مجلة تدبر: مجلة علمية محكّمة تصدر عن مكتب خبرات طيبة للبحوث والدراسات بالمدينة المنورة، تنشر بحوثًا أصيلة في تدبر القرآن الكريم وعلومه بالعربية والإنجليزية، بوصول مفتوح. |
+| Home (en) | Tadabbur Journal \| Peer-Reviewed Journal of Qur'anic Contemplation | Tadabbur Journal: a peer-reviewed, open-access journal from Khibrat Taibah for Research and Studies, Madinah, publishing original research on Qur'anic reflection (tadabbur). |
 | الأرشيف | الأعداد والمحفوظات \| مجلة تدبر | تصفح كل أعداد مجلة تدبر وبحوثها المحكّمة في الدراسات القرآنية، مع الملخصات وملفات PDF ومعرّفات DOI. |
 | دليل النشر | شروط النشر وتقديم البحوث \| مجلة تدبر | تعرّف على مجالات النشر في مجلة تدبر، وخطوات تقديم البحث والتحكيم العلمي المزدوج، وقواعد التوثيق، قبل إرسال بحثك. |
 | البحث | `[عنوان البحث المعتمد] \| مجلة تدبر`، كما يكتبه OJS اليوم | يولّده القالب 2.3 من الملخص. **جودته من جودة الملخص**، فيحسن أن تكون الجملة الأولى في كل ملخص سؤال البحث أو نتيجته |
