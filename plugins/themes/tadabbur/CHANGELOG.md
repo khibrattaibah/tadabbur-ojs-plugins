@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.3.1 — 2026-12-07
+Found by inspecting theme 2.2.0 on the OJT staging site.
+- **Slideshow captions were invisible**, and long announcement titles overflowed the slide. Root cause: OJS compiles the theme LESS with **less.php**, which evaluates slash values as division:
+  - `grid-area: 1 / 1` became `grid-area: 1`, so the caption was auto-placed in a new 52px grid column outside the clipped frame;
+  - `grid-row: 1 / span 2` became `1 span 2` (invalid), which broke the layout of the Indexing panel.
+  
+  All such values are now escaped with `~"…"`. lessc 4, used in local checks, keeps slashes, which is why earlier checks passed.
+- Caption box: given an explicit width, and long titles are clamped to 3 lines (2 on phones).
+- Announcement images in the slideshow are shown whole (`contain`) instead of being cropped.
+- Verified on the staging home page by injecting the recompiled rules, on desktop (1440px) and phone (390px):
+  - the slide grid has one column;
+  - every caption is inside the frame;
+  - the poster is shown in full.
+
 ## 2.3.0 — 2026-12-02
 Fixes from the second OJT staging round of 2026-12-02, plus the missing SEO tags verified on production the same day.
 - **Backend "Menu" button on phones** (OJT issue 1). `js/backend.js` is loaded in `<head>`, where `document.body` is still `null`, so the script stopped. It now reads `body` only if it exists, and the front-end script has the same guard. Tested on the staging dashboard at 390px with the script run before `<body>` exists: the old file throws OJT's exact error, while the new one shows the button and opens the menu.

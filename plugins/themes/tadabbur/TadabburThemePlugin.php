@@ -229,7 +229,7 @@ class TadabburThemePlugin extends ThemePlugin
             foreach ($tm->getTemplateVars('announcements') ?? [] as $an) {
                 $img = (string) ($an->imageUrl ?? '');
                 if ($img === '' || empty($an->image)) continue;
-                $out[] = ['media' => $img, 'kind' => 'image', 'title' => (string) $an->getLocalizedData('title'), 'caption' => __('announcement.announcements'),
+                $out[] = ['media' => $img, 'kind' => 'image', 'poster' => true, 'title' => (string) $an->getLocalizedData('title'), 'caption' => __('announcement.announcements'),
                     'link' => $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'announcement', 'view', [$an->id])];
             }
         } catch (\Throwable $e) {

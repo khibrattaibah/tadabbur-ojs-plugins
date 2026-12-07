@@ -33,11 +33,13 @@ npx lessc@4.2.0 <(printf '@font:sans-serif;@tdb-primary:#4a2c17;@tdb-accent:#c9a
 bash scripts/build.sh   # archives + SHA256SUMS in dist/; copy into release/<date>/ only for a release
 ```
 
+**LESS on the server is less.php, not lessc.** It evaluates `a / b` as division, so `grid-area: 1 / 1` becomes `grid-area: 1`. Write slash values as `~"1 / 1"`. Verify layout against the CSS compiled by the server (`/$$$call$$$/page/page/css?name=stylesheet`), not only against lessc output.
+
 Nothing in this repository can be tested end-to-end without OJS. Say clearly what was verified from the source and what still needs a test on OJS. The acceptance matrix is in `docs/ar/TEST_MATRIX.md`.
 
 ## Current state (keep this section short and current)
 
-- **`main`:** tadabburSuite 1.5.1 passed OJT staging round 2 (2026-12-02). Theme 2.2.0 passed with two issues, both fixed in **theme 2.3.0** (`release/2026-12-02/`), which awaits round 3. Neither is on production yet.
+- **`main`:** tadabburSuite 1.5.1 passed OJT staging round 2 (2026-12-02). Theme 2.2.0 passed with two issues, fixed in theme 2.3.0. A staging inspection on 2026-12-07 found invisible slideshow captions (less.php division), fixed in **theme 2.3.1** (`release/2026-12-07/`), which awaits round 3. Neither is on production yet.
 - **Production on 2026-12-02** (read-only check):
   - fixed by OJT: the `/en/` redirect loop (pkp/pkp-lib#12375), `robots.txt`, and the malformed cookie;
   - article TTFB is now 1.1–1.4s;
