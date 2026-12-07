@@ -526,7 +526,7 @@ body.tdb2:not([dir="rtl"]) .tdb-ticker__list { animation-name: tdb-ticker-ltr; }
 .tdb2 .tdb-indexpanel__badge { grid-column: 1; display: flex; flex-direction: column; gap: 6px; }
 .tdb2 .tdb-indexpanel__badge b { display: inline-block; align-self: flex-start; background: @tdb-accent; color: @tdb-ink; padding: 6px 14px; border-radius: 6px; font-size: 15px; }
 .tdb2 .tdb-indexpanel__badge span { color: #eadfcb; font-size: 13.5px; line-height: 1.7; }
-.tdb2 .tdb-indexpanel__list { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tdb2 .tdb-indexpanel__list { grid-column: 2; grid-row: ~"1 / span 2"; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .tdb2 .tdb-indexpanel__list > li > a, .tdb2 .tdb-indexpanel__list > li > span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 8px 12px; background: #fff; color: @tdb-ink; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13.5px; text-align: center; transition: transform .2s ease, box-shadow .2s ease; }
 .tdb2 .tdb-indexpanel__list > li > a:hover, .tdb2 .tdb-indexpanel__list > li > a:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
 .tdb2 .tdb-indexpanel__list img { max-height: 32px; max-width: 96px; width: auto; height: auto; object-fit: contain; }
@@ -571,20 +571,20 @@ html.tdb-js body.tdb2 .tdb-reveal.is-in { opacity: 1; transform: none; }
 /* Slideshow */
 .tdb2 .tdb-slider { background: @tdb-deep; padding: 18px 0; }
 .tdb2 .tdb-slider__in { position: relative; }
-.tdb2 .tdb-slider__track { position: relative; border-radius: @tdb-r; overflow: hidden; background: #000; aspect-ratio: 21 / 8; touch-action: pan-y; }
+.tdb2 .tdb-slider__track { position: relative; border-radius: @tdb-r; overflow: hidden; background: #000; aspect-ratio: ~"21 / 8"; touch-action: pan-y; }
 .tdb2 .tdb-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; display: grid; grid-template-rows: 100%; grid-template-columns: 100%; }
 .tdb2 .tdb-slide__media { min-height: 0; min-width: 0; overflow: hidden; }
 /* when the slideshow is on, the hero keeps its text and the cover lives in the slideshow (no duplicate cover) */
 .tdb2 .tdb-home.has-slider .tdb-hero__media { display: none; }
 .tdb2 .tdb-home.has-slider .tdb-hero__in { grid-template-columns: 1fr; }
 .tdb2 .tdb-slide.is-active { opacity: 1; visibility: visible; z-index: 1; }
-.tdb2 .tdb-slide__media, .tdb2 .tdb-slide__media img, .tdb2 .tdb-slide__media video, .tdb2 .tdb-slide__media iframe, .tdb2 .tdb-slide__play { grid-area: 1 / 1; width: 100%; height: 100%; border: 0; display: block; }
+.tdb2 .tdb-slide__media, .tdb2 .tdb-slide__media img, .tdb2 .tdb-slide__media video, .tdb2 .tdb-slide__media iframe, .tdb2 .tdb-slide__play { grid-area: ~"1 / 1"; width: 100%; height: 100%; border: 0; display: block; }
 .tdb2 .tdb-slide__media img, .tdb2 .tdb-slide__media video { object-fit: cover; }
 .tdb2 .tdb-slide--cover .tdb-slide__media { background: radial-gradient(circle at 30% 50%, lighten(@tdb-primary, 8%), @tdb-deep); display: flex; justify-content: flex-start; align-items: center; padding-inline-start: 6%; }
 .tdb2 .tdb-slide--cover .tdb-slide__media img { width: auto; height: 86%; object-fit: contain; border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 .tdb2 .tdb-slide__play { padding: 0; background: #000; cursor: pointer; position: relative; }
 .tdb2 .tdb-slide__play::after { content: "▶"; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 30px; line-height: 74px; text-align: center; }
-.tdb2 .tdb-slide__text { grid-area: 1 / 1; align-self: end; z-index: 2; padding: 22px 26px; background: linear-gradient(0deg, rgba(20,12,6,.88), rgba(20,12,6,0)); color: #fff; pointer-events: none; }
+.tdb2 .tdb-slide__text { grid-area: ~"1 / 1"; align-self: end; z-index: 2; padding: 22px 26px; background: linear-gradient(0deg, rgba(20,12,6,.88), rgba(20,12,6,0)); color: #fff; pointer-events: none; }
 .tdb2 .tdb-slide--cover .tdb-slide__text { align-self: center; justify-self: end; max-width: 52%; background: none; text-align: start; }
 .tdb2 .tdb-slide__text * { pointer-events: auto; }
 .tdb2 .tdb-slide__text .tdb-kicker { color: @tdb-accent; margin: 0 0 4px; }
@@ -600,7 +600,7 @@ html.tdb-js body.tdb2 .tdb-reveal.is-in { opacity: 1; transform: none; }
 body.tdb2[dir="rtl"] .tdb-slider__prev, body.tdb2[dir="rtl"] .tdb-slider__next { transform: scaleX(-1); }
 @media (max-width: 760px) {
   .tdb2 .tdb-slider { padding: 10px 0; }
-  .tdb2 .tdb-slider__track { aspect-ratio: 4 / 3; }
+  .tdb2 .tdb-slider__track { aspect-ratio: ~"4 / 3"; }
   .tdb2 .tdb-slide--cover .tdb-slide__media { justify-content: center; padding: 12px 0 70px; }
   .tdb2 .tdb-slide--cover .tdb-slide__media img { height: 100%; }
   .tdb2 .tdb-slide--cover .tdb-slide__text { align-self: end; justify-self: stretch; max-width: none; background: linear-gradient(0deg, rgba(20,12,6,.92), rgba(20,12,6,0)); }
@@ -639,3 +639,20 @@ body.tdb2[dir="rtl"] .tdb-slider__prev, body.tdb2[dir="rtl"] .tdb-slider__next {
   .tdb2 .pkp_structure_main, .tdb2 .pkp_structure_content { min-width: 0; }
 }
 .tdb2 .tdb-metrics__note { margin: 10px 0 0; color: #d9c9ad; font-size: 12px; line-height: 1.7; max-width: 60ch; }
+
+/* 2.3.1 (2026-12-07) — slideshow captions, found on the OJT staging site.
+   Root cause: OJS compiles this file with less.php, which evaluates "grid-area: 1 / 1" as a division
+   (→ "grid-area: 1") and "grid-row: 1 / span 2" as "1 span 2". Slash values are now escaped with ~"…".
+   The caption box had no width; as a grid item with justify-self it shrank to min-content
+   (≈21px) and, in RTL, sat outside the clipped track, so no caption was visible and long
+   titles grew 700px tall. Give it an explicit width and clamp long titles. */
+.tdb2 .tdb-slide__text { width: 100%; box-sizing: border-box; min-width: 0; max-height: 100%; overflow: hidden; justify-self: stretch; }
+.tdb2 .tdb-slide--cover .tdb-slide__text { width: 52%; max-width: 52%; justify-self: end; }
+.tdb2 .tdb-slide__text h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+/* announcement posters: show the whole image instead of cropping it */
+.tdb2 .tdb-slide--poster .tdb-slide__media { background: radial-gradient(circle at 50% 40%, lighten(@tdb-primary, 6%), @tdb-deep); }
+.tdb2 .tdb-slide--poster .tdb-slide__media img { object-fit: contain; }
+@media (max-width: 760px) {
+  .tdb2 .tdb-slide--cover .tdb-slide__text { width: 100%; max-width: none; justify-self: stretch; }
+  .tdb2 .tdb-slide__text h2 { -webkit-line-clamp: 2; }
+}

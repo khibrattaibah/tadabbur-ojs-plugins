@@ -4,7 +4,7 @@
 	<div class="tdb-wrap tdb-slider__in">
 		<div class="tdb-slider__track" aria-live="polite">
 			{foreach from=$tdbSlides item=sl name=sls}
-				<article class="tdb-slide{if $smarty.foreach.sls.first} is-active{/if}{if $sl.cover} tdb-slide--cover{/if}" role="group" aria-roledescription="slide" aria-label="{$smarty.foreach.sls.iteration} / {$smarty.foreach.sls.total}"{if !$smarty.foreach.sls.first} aria-hidden="true"{/if}>
+				<article class="tdb-slide{if $smarty.foreach.sls.first} is-active{/if}{if $sl.cover} tdb-slide--cover{/if}{if $sl.poster} tdb-slide--poster{/if}" role="group" aria-roledescription="slide" aria-label="{$smarty.foreach.sls.iteration} / {$smarty.foreach.sls.total}"{if !$smarty.foreach.sls.first} aria-hidden="true"{/if}>
 					<div class="tdb-slide__media">
 						{if $sl.kind == 'youtube'}
 							<button type="button" class="tdb-slide__play" data-yt="{$sl.yt|escape}" aria-label="{translate|escape key="plugins.themes.tadabbur.playVideo"}: {$sl.title|escape}">

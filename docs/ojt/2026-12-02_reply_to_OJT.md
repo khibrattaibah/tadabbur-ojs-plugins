@@ -1,4 +1,4 @@
-Subject: Re: Tadabbur — round 2 results: theme 2.3.0 ready for a short round 3
+Subject: Re: Tadabbur — round 2 results: theme 2.3.1 ready for a short round 3
 
 Dear Nijam and Reja,
 
@@ -9,13 +9,14 @@ Thank you for the thorough second round and for the production fixes. We have co
 
 Please disregard our PDF filename hypothesis. The failure was on our network path only.
 
-**Theme 2.3.0** (the suite stays at 1.5.1, the same archive you tested):
+**Theme 2.3.1** (the suite stays at 1.5.1, the same archive you tested):
 - The backend "Menu" button on phones is fixed, using your `document.body` guard.
 - The Policies hub now shows the text of the custom pages, so all 30 policies appear. Original URLs are unchanged.
 - Crossmark is on by default.
+- Slideshow captions now show. less.php was compiling `grid-area: 1 / 1` as a division, so the captions fell outside the slide.
 - It adds the SEO tags OJS does not write: canonical, a description for each article, issue and announcement, and Open Graph/Twitter tags. hreflang is not duplicated.
 
-Files and checklist: https://github.com/khibrattaibah/tadabbur-ojs-plugins/tree/main/release/2026-12-02
+Files and checklist: https://github.com/khibrattaibah/tadabbur-ojs-plugins/tree/main/release/2026-12-07
 
 **Round 3 on staging (theme only):**
 1. The Menu button at 390px.
@@ -23,6 +24,8 @@ Files and checklist: https://github.com/khibrattaibah/tadabbur-ojs-plugins/tree/
 3. The slideshow, including that a playing video stops when you move to another slide.
 4. View-source on one article, one issue and the home page, in Arabic and English: exactly one canonical, the description and the og/twitter tags.
 5. The Crossmark pop-up.
+
+One item on your side: on article pages with our theme, `ojtControlPanel/modules/ojtPlus/dist/footer.js` throws "Cannot read properties of null (reading 'addEventListener')". It looks for an element from the Bootstrap3 theme. Could you add a null check?
 
 **Production requests:**
 1. Please keep Recommend Similar Articles disabled permanently, or disable it if it is still active.
